@@ -174,3 +174,10 @@ No incluir secretos, tokens ni datos personales de clientes.
 - **2026-09-19**: Creación inicial `AGENTS.md`, `.cursor/rules/`, CI mínimo (PR #1).
 - **2026-09-19**: Visión definitiva plataforma, política de modelos, registro Vercel verificado, aclaración legacy vs reconstrucción.
 - **2026-09-19**: Consolidación Control vs App SaaS; dependencias módulo/integración; tests Vitest; paneles demo identificados.
+
+<!-- BM:inicio (bloque generado por estandares.cjs sincronizar; no editar a mano) -->
+## BASE MAESTRA (referencia, no copia)
+- Reglas generales: `E:/Proyectos/_entorno/base-maestra/REGLAS.md`; estandares vigentes: `E:/Proyectos/_entorno/base-maestra/estandares-vigentes.md`.
+- Al iniciar la sesion: `node E:/Proyectos/_entorno/base-maestra/plugins/base-maestra/scripts/estandares.cjs retomar` (version vigente, ultimo checkpoint, pendientes). Al cerrar: `... estandares.cjs cerrar`.
+- Las reglas de este archivo valen solo para este proyecto y prevalecen donde declaren una excepcion justificada.
+<!-- BM:fin -->
