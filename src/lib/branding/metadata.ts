@@ -26,9 +26,7 @@ export function buildStoreMetadata(branding: StoreBrandingConfig, siteUrl: strin
       siteName: branding.brandName,
       title: titleDefault,
       description: branding.tagline,
-      images: branding.platformMode
-        ? [{ url: "/brand/og-tiendapro.png", width: 1200, height: 630, alt: branding.brandName }]
-        : undefined,
+      images: [{ url: "/brand/kit/05_web/vista_previa_1200x630.jpg", width: 1200, height: 630, alt: branding.brandName }],
     },
   };
 }
