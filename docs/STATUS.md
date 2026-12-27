@@ -34,6 +34,13 @@ Actualizado: 27/12/2026. En producción: la etapa 2 completa (PR 35, `98b0256`),
 
 La certificación vigente de cada rama se consulta con `npm run verificar:estado`.
 
+## Asistente comercial, categorías e informes
+
+- El asistente de WhatsApp y Facebook ofrece solo productos digitales activos, visibles, con precio, derechos acreditados y archivo de entrega activo. Sin productos así, registra la consulta. Con la tienda cerrada no manda enlaces.
+- Responde solo a quien escribe primero. Se enciende con `TIENDAPRO_WHATSAPP_SALES_ENABLED=1`.
+- Categorías digitales genéricas con las portadas del kit gráfico. Impresión 3D, grabado láser y personalizados se cargan como productos físicos (costos y cotizaciones ya existen).
+- Informes por día en `/admin/informes`. Procedimientos comerciales en la biblioteca de la Mente Maestra.
+
 ## Para completar la venta
 
 1. Atender solo a quien escribe primero, con seguimiento dentro de las 24 horas.

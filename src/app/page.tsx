@@ -10,7 +10,7 @@ export function generateMetadata(): Metadata {
   return {
     title: { absolute: title },
     description,
-    openGraph: { title, description, siteName: "Tienda Pro", images: ["/brand/icons/icon-512.png"] },
+    openGraph: { title, description, siteName: "Tienda Pro", images: ["/brand/kit/05_web/vista_previa_1200x630.jpg"] },
   };
 }
 

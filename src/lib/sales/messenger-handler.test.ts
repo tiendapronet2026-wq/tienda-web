@@ -47,24 +47,9 @@ function mockAdmin(overrides?: {
       if (table === "sales_messages") {
         return { insert: inboundInsert };
       }
-      if (table === "products") {
-        return {
-          select: () => ({
-            eq: () => ({
-              maybeSingle: async () => ({
-                data: {
-                  name: "Pack",
-                  slug: "pack-150-cursos-digitales-bonos",
-                  price: 29999,
-                  is_active: true,
-                },
-                error: null,
-              }),
-            }),
-          }),
-        };
-      }
-      return { select: () => ({ eq: () => ({}) }) };
+      // Catálogo vacío: toda consulta encadenada devuelve cero filas.
+      const vacio: unknown = new Proxy({}, { get: (_, k) => k === "then" ? (ok: (v: unknown) => void) => ok({ data: [], error: null }) : () => vacio });
+      return vacio;
     },
     inboundInsert,
   };
