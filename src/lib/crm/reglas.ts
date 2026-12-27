@@ -56,6 +56,12 @@ export function dentroDeVentana(ultimoEntrante: string | null | undefined, ahora
   return Number.isFinite(t) && t <= ahora + 60_000 && ahora - t < VENTANA_MS;
 }
 
+/** Horas enteras que quedan para responder sin costo; 0 si es menos de una o ya venció. */
+export function horasDeVentana(ultimoEntrante: string | null | undefined, ahora = Date.now()): number {
+  if (!dentroDeVentana(ultimoEntrante, ahora)) return 0;
+  return Math.max(0, Math.floor((VENTANA_MS - (ahora - Date.parse(ultimoEntrante as string))) / 3_600_000));
+}
+
 export function nombreContacto(c: { full_name?: string | null; phone?: string | null; email?: string | null; source?: string | null } | null | undefined): string {
   return c?.full_name?.trim() || c?.phone || c?.email || `Contacto de ${CANAL_NOMBRE[c?.source ?? ""] ?? "origen desconocido"}`;
 }

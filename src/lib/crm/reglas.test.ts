@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cambioManualPermitido, dentroDeVentana, nombreContacto, terminoBusqueda } from "@/lib/crm/reglas";
+import { cambioManualPermitido, dentroDeVentana, horasDeVentana, nombreContacto, terminoBusqueda } from "@/lib/crm/reglas";
 
 describe("reglas del CRM", () => {
   it("no permite inventar pedidos, pagos ni entregas a mano", () => {
@@ -15,6 +15,13 @@ describe("reglas del CRM", () => {
     expect(dentroDeVentana("2026-12-26T12:00:00Z", ahora)).toBe(false);
     expect(dentroDeVentana(null, ahora)).toBe(false);
     expect(dentroDeVentana("x", ahora)).toBe(false);
+  });
+
+  it("informa las horas que quedan de la ventana", () => {
+    const ahora = Date.parse("2026-12-27T12:00:00Z");
+    expect(horasDeVentana("2026-12-27T11:00:00Z", ahora)).toBe(23);
+    expect(horasDeVentana("2026-12-26T12:30:00Z", ahora)).toBe(0);
+    expect(horasDeVentana("2026-12-26T11:00:00Z", ahora)).toBe(0);
   });
 
   it("limpia la búsqueda para que no altere el filtro", () => {
