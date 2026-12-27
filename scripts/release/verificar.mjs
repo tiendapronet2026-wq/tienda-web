@@ -112,7 +112,7 @@ async function verificar() {
 
 async function produccion() {
   // [ruta, estado esperado]: públicas abiertas y privadas cerradas sin sesión.
-  const rutas = [["/", 200], ["/productos", 200], ["/carrito", 200], ["/login", 200], ["/checkout", 307], ["/mis-compras", 307], ["/admin", 307], ["/control", 307], ["/app", 307], ["/api/bridge/v1/tasks", 401], ["/api/integrations/meta/whatsapp/webhook", 403]];
+  const rutas = [["/", 200], ["/productos", 307], ["/carrito", 200], ["/login", 200], ["/checkout", 307], ["/mis-compras", 307], ["/admin", 307], ["/control", 307], ["/app", 307], ["/api/bridge/v1/tasks", 401], ["/api/integrations/meta/whatsapp/webhook", 403]];
   const filas = await Promise.all(rutas.map(async ([ruta, espera]) => {
     try { const r = await fetch(SITIO + ruta, { redirect: "manual", signal: AbortSignal.timeout(20000) }); return { ruta, espera, real: r.status }; }
     catch (e) { return { ruta, espera, real: e.name }; }

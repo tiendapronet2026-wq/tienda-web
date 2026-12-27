@@ -18,6 +18,7 @@ export async function findOrCreateConversation(
   admin: SupabaseClient,
   channel: SalesChannel,
   externalUserId: string,
+  contactName?: string,
 ): Promise<SalesConversationRow> {
   const source = SALES_CHANNEL_TRACKING_SRC[channel];
   const { data: existing } = await admin
@@ -40,6 +41,7 @@ export async function findOrCreateConversation(
       external_user_id: externalUserId,
       source,
       state: "new",
+      ...(contactName ? { contact_name: contactName } : {}),
     })
     .select(
       "id, channel, external_user_id, tracking_token, state, handoff_requested, fallback_count, last_message_at",

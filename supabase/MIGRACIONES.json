@@ -42,6 +42,7 @@
     "20261006030000_tiendapro_gate_3h_active_integration_connection_rpc.sql": "6f5357b1d546888e0fe82a3bf3c6c239194c9adcc506dad5294c3d5aca6b1db3",
     "20261009183000_tiendapro_whatsapp_sales_channel.sql": "143aba41bff5566a4143c2197a1db7b584b8a90494479061ebb070947c5ab88b",
     "20261016020000_tiendapro_pilot_digital_1000.sql": "07714eb516d5477ccb8e88b08bd5d344fae1339840f2f2844c80ebadebd2cd0d",
-    "20261227010000_tiendapro_checkout_seguro.sql": "b7cbe4a46c7ef6df1a08005b5f77d7982edbbcd097c0e4cc1d9816795e41c67e"
+    "20261227010000_tiendapro_checkout_seguro.sql": "b7cbe4a46c7ef6df1a08005b5f77d7982edbbcd097c0e4cc1d9816795e41c67e",
+    "20261227020000_tiendapro_crm.sql": "0993c0990c12838ed4bcc8ce9d4ef40afa4c1cb08fd4fb72ffdaf1510acc7e1b"
   }
 }

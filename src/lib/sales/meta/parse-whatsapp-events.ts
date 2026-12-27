@@ -6,6 +6,8 @@ export type WhatsAppIncomingMessage = MetaIncomingTextMessage & {
   kind: WhatsAppInboundKind;
   /** ID de media en Graph (imágenes / comprobantes). */
   mediaId?: string;
+  /** Nombre público del perfil de WhatsApp. */
+  contactName?: string;
 };
 
 export type WhatsAppParseResult = {
@@ -42,6 +44,14 @@ export function parseWhatsAppCloudWebhookPayload(payload: unknown): WhatsAppPars
       if (!value || value.messaging_product !== "whatsapp") {
         ignored += 1;
         continue;
+      }
+
+      const names = new Map<string, string>();
+      for (const contact of Array.isArray(value.contacts) ? value.contacts : []) {
+        const name = isRecord(contact) && isRecord(contact.profile) ? contact.profile.name : null;
+        if (isRecord(contact) && typeof contact.wa_id === "string" && typeof name === "string") {
+          names.set(contact.wa_id, name.trim().slice(0, 160));
+        }
       }
 
       const batch = Array.isArray(value.messages) ? value.messages : [];
@@ -82,6 +92,7 @@ export function parseWhatsAppCloudWebhookPayload(payload: unknown): WhatsAppPars
             timestamp: Number.isFinite(timestamp) ? timestamp : Date.now(),
             isEcho: false,
             kind: "text",
+            contactName: names.get(externalUserId),
           });
           continue;
         }
@@ -101,6 +112,7 @@ export function parseWhatsAppCloudWebhookPayload(payload: unknown): WhatsAppPars
             isEcho: false,
             kind: "image",
             mediaId,
+            contactName: names.get(externalUserId),
           });
           continue;
         }

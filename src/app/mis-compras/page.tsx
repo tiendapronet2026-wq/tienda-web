@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DigitalEntitlementAccessButton } from "@/components/digital/DigitalEntitlementAccessButton";
 import { requireAuth } from "@/lib/auth/session";
+import { sitioPublicoAbierto } from "@/lib/site/modo-publico";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function MisComprasPage() {
@@ -22,9 +23,11 @@ export default async function MisComprasPage() {
       {!entitlements?.length ? (
         <div className="mt-10 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">
           <p>Todavía no tenés accesos digitales activos.</p>
-          <Link href="/oferta/pack-150" className="mt-4 inline-block font-semibold text-brand">
-            Ver Pack +150 Cursos
-          </Link>
+          {sitioPublicoAbierto() && (
+            <Link href="/oferta/pack-150" className="mt-4 inline-block font-semibold text-brand">
+              Ver Pack +150 Cursos
+            </Link>
+          )}
         </div>
       ) : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2">

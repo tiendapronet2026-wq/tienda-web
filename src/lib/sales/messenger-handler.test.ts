@@ -101,6 +101,22 @@ describe("handleIncomingMessengerMessages", () => {
     expect(sendText.mock.calls[0][0].text).toMatch(/Hola/i);
   });
 
+  it("en modo solo recepción guarda el mensaje y no contesta", async () => {
+    const sendText = vi.fn();
+    const admin = mockAdmin();
+    const provider = { channel: "whatsapp_business", sendText } as unknown as SalesMessagingProvider;
+    const result = await handleIncomingMessengerMessages(
+      admin as never,
+      provider,
+      [{ externalUserId: "U", providerMessageId: "m9", text: "Hola", timestamp: 1, isEcho: false }],
+      undefined,
+      false,
+    );
+    expect(result.skipped).toBe(1);
+    expect(admin.inboundInsert).toHaveBeenCalledOnce();
+    expect(sendText).not.toHaveBeenCalled();
+  });
+
   it("evento duplicado no duplica respuesta", async () => {
     const sendText = vi.fn().mockResolvedValue({ ok: true });
     const provider: SalesMessagingProvider = {
