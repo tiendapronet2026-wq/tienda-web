@@ -38,9 +38,14 @@ export function Proximamente() {
       </section>
       <footer className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 pb-6 text-sm text-white/60 sm:px-10">
         <span>© {new Date().getFullYear()} Tienda Pro</span>
-        <Link href="/login" className="-mr-3 rounded-lg px-3 py-3 transition-colors hover:text-white">
-          Ingresar
-        </Link>
+        <nav aria-label="Enlaces del sitio" className="-mr-3 flex">
+          <Link href="/privacidad" className="rounded-lg px-3 py-3 transition-colors hover:text-white">
+            Privacidad
+          </Link>
+          <Link href="/login" className="rounded-lg px-3 py-3 transition-colors hover:text-white">
+            Ingresar
+          </Link>
+        </nav>
       </footer>
     </div>
   );
