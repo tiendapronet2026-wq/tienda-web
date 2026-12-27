@@ -4,7 +4,7 @@ import type { WhatsAppIncomingMessage } from "@/lib/sales/meta/parse-whatsapp-ev
 import type { SalesMessagingProvider } from "@/lib/sales/providers/types";
 import { RuleBasedResponder } from "@/lib/sales/rule-based-responder";
 import { SALES_CHANNEL_TRACKING_SRC } from "@/lib/sales/channels";
-import { loadPack150Catalog } from "@/lib/sales/pack-catalog";
+import { cargarCatalogo, productoNombrado } from "@/lib/sales/catalogo";
 import {
   findOrCreateConversation,
   recordInboundMessage,
@@ -68,24 +68,24 @@ export async function handleIncomingMessengerMessages(
         continue;
       }
 
-      const catalog = await loadPack150Catalog(admin, {
+      const catalogo = await cargarCatalogo(admin, {
         trackingToken: conversation.tracking_token,
         trackingSrc: SALES_CHANNEL_TRACKING_SRC[provider.channel],
       });
-      const intent =
-        inboundKind === "image"
-          ? "COMPROBANTE"
-          : bot.classifyIntent(msg.text);
+      const elegido = inboundKind === "image" ? null : productoNombrado(msg.text, catalogo.productos);
+      let intent = inboundKind === "image" ? "COMPROBANTE" as const : bot.classifyIntent(msg.text);
+      if (elegido && intent === "FALLBACK") intent = "PRODUCTO";
       const consecutiveFallbacks =
         intent === "FALLBACK" ? conversation.fallback_count + 1 : conversation.fallback_count;
-      const handoff = bot.shouldOfferHandoff(intent, consecutiveFallbacks);
+      const ctx = { ...catalogo, elegido, consecutiveFallbacks };
+      const handoff = bot.shouldOfferHandoff(intent, consecutiveFallbacks, ctx);
+      const replyText = bot.reply(intent, ctx);
 
-      const replyText = bot.reply(intent, {
-        packPriceFormatted: catalog.priceFormatted,
-        offerUrl: catalog.offerUrl,
-        productAvailable: catalog.isActive,
-        consecutiveFallbacks,
-      });
+      if (elegido) {
+        // La consulta queda en el CRM con el producto que pidió.
+        await admin.from("crm_opportunities").update({ product_id: elegido.id })
+          .eq("conversation_id", conversation.id).is("product_id", null);
+      }
 
       const send = await provider.sendText({
         externalUserId: msg.externalUserId,

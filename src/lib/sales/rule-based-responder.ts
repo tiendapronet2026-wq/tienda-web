@@ -1,78 +1,61 @@
 import type { SalesBotIntent, SalesBotResponder, SalesBotResponderContext } from "./bot-responder";
 
+/** El saludo va último: "hola, ¿cuánto sale?" es una consulta de precio. */
 const RULES: { intent: SalesBotIntent; patterns: RegExp[] }[] = [
-  { intent: "SALUDO", patterns: [/^hola\b/i, /^buen[oa]s?\b/i, /^hey\b/i, /^qué tal/i] },
-  { intent: "CONTENIDO", patterns: [/qu[eé]\s+incluye/i, /contenido/i, /categor[ií]as/i, /cursos/i] },
-  { intent: "BONOS", patterns: [/bonos?/i] },
-  { intent: "PRECIO", patterns: [/cu[aá]nto\s+sale/i, /precio/i, /valor/i, /cuesta/i] },
-  { intent: "ENTREGA", patterns: [/c[oó]mo\s+recibo/i, /entrega/i, /acceso/i, /mis\s+compras/i] },
-  { intent: "PAGO", patterns: [/c[oó]mo\s+pago/i, /mercado\s*pago/i, /medio\s+de\s+pago/i] },
-  { intent: "COMPRAR", patterns: [/quiero\s+comprar/i, /\bcomprar\b/i, /lo\s+quiero/i, /pasame\s+el\s+link/i, /enlace/i] },
   { intent: "YA_PAGUE", patterns: [/ya\s+pagu[eé]/i, /pago\s+hecho/i, /transfer[ií]/i] },
-  { intent: "SOPORTE", patterns: [/problema/i, /no\s+funciona/i, /error/i, /ayuda/i] },
-  { intent: "HUMANO", patterns: [/persona/i, /humano/i, /asesor/i] },
-  { intent: "INFO", patterns: [/info/i, /m[aá]s\s+datos/i, /pack/i] },
+  { intent: "HUMANO", patterns: [/persona\b/i, /humano/i, /asesor/i] },
+  { intent: "SOPORTE", patterns: [/problema/i, /no\s+funciona/i, /error/i, /reclamo/i, /ayuda/i] },
+  { intent: "COMPRAR", patterns: [/\bcomprar\b/i, /lo\s+quiero/i, /pasame\s+el\s+link/i, /enlace/i] },
+  { intent: "PAGO", patterns: [/c[oó]mo\s+(se\s+)?pag/i, /mercado\s*pago/i, /medios?\s+de\s+pago/i] },
+  { intent: "ENTREGA", patterns: [/c[oó]mo\s+(lo\s+)?recib/i, /entrega/i, /acceso/i, /descarga/i] },
+  { intent: "PRECIO", patterns: [/cu[aá]nto\s+(sale|cuesta|vale|est[aá])/i, /precio/i, /valor/i] },
+  { intent: "CATALOGO", patterns: [/cat[aá]logo/i, /categor[ií]as?/i, /qu[eé]\s+(tienen|venden|ofrecen|hay)/i, /productos?/i, /cursos?/i, /packs?/i, /info/i] },
+  { intent: "SALUDO", patterns: [/^hola\b/i, /^buen[oa]s?\b/i, /^hey\b/i, /^qu[eé] tal/i] },
 ];
 
-const UNAVAILABLE =
-  "El producto todavía no está disponible para compra. Te avisamos cuando esté activo en Tienda Pro.";
+const PERSONA = "Dejé tu consulta registrada. Una persona de Tienda Pro te responde por acá.";
 
 export class RuleBasedResponder implements SalesBotResponder {
   classifyIntent(text: string): SalesBotIntent {
     const t = text.trim();
-    if (!t) return "FALLBACK";
-    for (const rule of RULES) {
-      if (rule.patterns.some((p) => p.test(t))) return rule.intent;
-    }
-    return "FALLBACK";
+    return RULES.find((r) => r.patterns.some((p) => p.test(t)))?.intent ?? "FALLBACK";
   }
 
-  shouldOfferHandoff(intent: SalesBotIntent, consecutiveFallbacks: number): boolean {
+  shouldOfferHandoff(intent: SalesBotIntent, consecutiveFallbacks: number, ctx: SalesBotResponderContext): boolean {
     if (intent === "HUMANO" || intent === "SOPORTE") return true;
-    return consecutiveFallbacks >= 3;
+    // Quiere comprar y todavía no hay enlace para darle: lo sigue una persona.
+    if ((intent === "COMPRAR" || intent === "PAGO") && !this.elegido(ctx)?.url && ctx.productos.length < 2) return true;
+    return consecutiveFallbacks >= 2;
   }
 
   reply(intent: SalesBotIntent, ctx: SalesBotResponderContext): string {
-    if (
-      this.shouldOfferHandoff(intent, ctx.consecutiveFallbacks) &&
-      intent !== "YA_PAGUE" &&
-      intent !== "COMPROBANTE"
-    ) {
-      return "Te paso con una persona para que te ayude. Un asesor va a revisar tu consulta.";
+    if (intent === "COMPROBANTE") {
+      return "Recibimos la imagen. El acceso no se activa con una captura: el pago tiene que figurar acreditado en Mercado Pago.";
+    }
+    if (intent === "YA_PAGUE") {
+      return "Cuando Mercado Pago confirme el pago, tu acceso se habilita en Mis compras, con la misma cuenta que usaste para comprar.";
+    }
+    if (this.shouldOfferHandoff(intent, ctx.consecutiveFallbacks, ctx)) return PERSONA;
+    if (intent === "ENTREGA") {
+      return "La entrega es digital: cuando Mercado Pago confirma el pago, descargás tus archivos desde Mis compras.";
     }
 
-    switch (intent) {
-      case "SALUDO":
-        return "¡Hola! 👋 Te puedo contar qué incluye el Pack +150 Cursos, los bonos, el precio o cómo comprarlo.";
-      case "CONTENIDO":
-        return "Incluye más de 150 cursos digitales (marketing, diseño, idiomas, tecnología, oficios y más) en un solo pack, sin envío físico.";
-      case "BONOS":
-        return "Sumás bonos de material comercial y guías para acompañar tu compra. El detalle está en la ficha del pack en Tienda Pro.";
-      case "PRECIO":
-        if (!ctx.productAvailable) return UNAVAILABLE;
-        return `El precio actual es ${ctx.packPriceFormatted}.`;
-      case "ENTREGA":
-        return "Cuando Mercado Pago confirme el pago, Tienda Pro habilita automáticamente tu acceso en Mis compras.";
-      case "PAGO":
-        if (!ctx.productAvailable || !ctx.offerUrl) return UNAVAILABLE;
-        return `Comprás desde la tienda con el checkout seguro. Link: ${ctx.offerUrl}`;
-      case "COMPRAR":
-        if (!ctx.productAvailable || !ctx.offerUrl) return UNAVAILABLE;
-        return `Genial. Este es el link oficial para comprar: ${ctx.offerUrl}`;
-      case "YA_PAGUE":
-        return "Cuando Mercado Pago confirme el pago, Tienda Pro habilita automáticamente tu acceso. Revisá Mis compras con la misma cuenta del checkout.";
-      case "COMPROBANTE":
-        return "Recibimos tu comprobante. No activamos el acceso solo con una captura: el pago debe figurar acreditado en Mercado Pago. Si ya pagaste, esperá la confirmación automática o escribinos si pasan más de unos minutos.";
-      case "SOPORTE":
-      case "HUMANO":
-        return "Te paso con una persona para que te ayude.";
-      case "INFO":
-        if (!ctx.productAvailable) {
-          return "Es el Pack +150 Cursos Digitales + Bonos de Tienda Pro. Todavía no está a la venta pública.";
-        }
-        return `Pack digital +150 cursos con bonos. Precio actual: ${ctx.packPriceFormatted}.`;
-      default:
-        return "Te puedo contar qué incluye el Pack +150 Cursos, el precio, los bonos, cómo se entrega o pasarte el enlace para comprar.";
+    const elegido = this.elegido(ctx);
+    if (elegido && intent !== "SALUDO" && intent !== "CATALOGO") {
+      const base = `${elegido.name}: ${elegido.priceFormatted}.`;
+      return elegido.url ? `${base} Lo comprás acá: ${elegido.url}` : `${base} Si lo querés, escribí "comprar" y te lo coordinamos.`;
     }
+
+    const saludo = intent === "SALUDO" ? "¡Hola! Gracias por escribir a Tienda Pro. " : "";
+    if (ctx.productos.length) {
+      const lista = ctx.productos.slice(0, 8).map((p) => `• ${p.name}: ${p.priceFormatted}`).join("\n");
+      return `${saludo}Esto tenemos disponible:\n${lista}\nDecime el nombre del que te interesa.`;
+    }
+    const temas = ctx.categorias.length ? ` Trabajamos estos temas: ${ctx.categorias.join(", ")}.` : "";
+    return `${saludo}Estamos preparando el catálogo.${temas} Contanos qué buscás y queda registrado.`;
+  }
+
+  private elegido(ctx: SalesBotResponderContext) {
+    return ctx.elegido ?? (ctx.productos.length === 1 ? ctx.productos[0] : null);
   }
 }

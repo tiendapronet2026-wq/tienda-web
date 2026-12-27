@@ -13,6 +13,7 @@ const links = [
   { href: "/admin/archivos", label: "Archivos y entregas" },
   { href: "/admin/inventario", label: "Inventario digital" },
   { href: "/admin/cotizaciones", label: "Cotizaciones" },
+  { href: "/admin/informes", label: "Informes" },
 ];
 
 const costLinks = [

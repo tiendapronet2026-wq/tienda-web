@@ -1,52 +1,45 @@
 import { describe, expect, it } from "vitest";
+import { productoNombrado } from "./catalogo";
 import { RuleBasedResponder } from "./rule-based-responder";
 
 describe("RuleBasedResponder", () => {
   const bot = new RuleBasedResponder();
-  const activeCtx = {
-    packPriceFormatted: "$ 29.999",
-    offerUrl: "https://www.tiendapro.net/oferta/pack-150?src=facebook_messenger&cid=abc",
-    productAvailable: true,
-    consecutiveFallbacks: 0,
-  };
-  const inactiveCtx = {
-    ...activeCtx,
-    productAvailable: false,
-    offerUrl: null,
-  };
+  const kit = { id: "1", name: "Kit Vendé con números claros", priceFormatted: "$ 9.000", url: "https://www.tiendapro.net/productos/kit" };
+  const otro = { id: "2", name: "Juegos imprimibles para chicos", priceFormatted: "$ 3.000", url: null };
+  const vacio = { productos: [], categorias: ["Cursos digitales"], elegido: null, consecutiveFallbacks: 0 };
+  const lleno = { ...vacio, productos: [kit, otro] };
 
-  it("clasifica PRECIO y usa catálogo", () => {
-    expect(bot.classifyIntent("¿Cuánto sale?")).toBe("PRECIO");
-    expect(bot.reply("PRECIO", activeCtx)).toContain("$ 29.999");
+  it("sin productos autorizados no ofrece precios ni nombra ninguno", () => {
+    const texto = bot.reply(bot.classifyIntent("Hola"), vacio);
+    expect(texto).toMatch(/preparando el catálogo/);
+    expect(texto).toContain("Cursos digitales");
+    expect(texto).not.toMatch(/\$|Pack \+150/);
   });
 
-  it("producto inactive no genera checkout", () => {
-    expect(bot.reply("COMPRAR", inactiveCtx)).toMatch(/no está disponible/i);
-    expect(bot.reply("PRECIO", inactiveCtx)).toMatch(/no está disponible/i);
+  it("querer comprar sin enlace pasa a una persona", () => {
+    expect(bot.shouldOfferHandoff("COMPRAR", 0, vacio)).toBe(true);
+    expect(bot.reply("COMPRAR", vacio)).toMatch(/persona/i);
   });
 
-  it("YA_PAGUE no promete activación manual", () => {
-    expect(bot.reply("YA_PAGUE", activeCtx)).toMatch(/Mercado Pago confirme/i);
+  it("lista solo el catálogo recibido y responde por el producto nombrado", () => {
+    expect(bot.reply("CATALOGO", lleno)).toContain("Juegos imprimibles");
+    const elegido = productoNombrado("cuanto sale el kit de numeros claros?", lleno.productos);
+    expect(elegido).toBe(kit);
+    expect(bot.reply("PRECIO", { ...lleno, elegido })).toContain(kit.url);
+    expect(productoNombrado("hola", lleno.productos)).toBeNull();
   });
 
-  it("COMPROBANTE no acredita por captura", () => {
-    expect(bot.reply("COMPROBANTE", activeCtx)).toMatch(/No activamos el acceso solo con una captura/i);
+  it("el saludo no tapa la consulta de precio", () => {
+    expect(bot.classifyIntent("Hola, ¿cuánto sale?")).toBe("PRECIO");
   });
 
-  it("HUMANO crea mensaje de handoff", () => {
+  it("no acredita pagos por mensaje ni por captura", () => {
+    expect(bot.reply("YA_PAGUE", lleno)).toMatch(/Mercado Pago confirme/);
+    expect(bot.reply("COMPROBANTE", lleno)).toMatch(/no se activa con una captura/);
+  });
+
+  it("pide una persona o no se entiende dos veces", () => {
     expect(bot.classifyIntent("quiero hablar con una persona")).toBe("HUMANO");
-    expect(bot.reply("HUMANO", activeCtx)).toMatch(/persona/i);
-  });
-
-  it("varios fallback ofrecen humano", () => {
-    expect(bot.shouldOfferHandoff("FALLBACK", 3)).toBe(true);
-    expect(
-      bot.reply("FALLBACK", { ...activeCtx, consecutiveFallbacks: 3 }),
-    ).toMatch(/persona/i);
-  });
-
-  it("fallback seguro", () => {
-    expect(bot.classifyIntent("xyz???")).toBe("FALLBACK");
-    expect(bot.reply("FALLBACK", activeCtx)).toMatch(/Pack \+150/);
+    expect(bot.reply("FALLBACK", { ...vacio, consecutiveFallbacks: 2 })).toMatch(/persona/i);
   });
 });
