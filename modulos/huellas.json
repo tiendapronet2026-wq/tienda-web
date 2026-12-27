@@ -1,0 +1,16 @@
+{
+ "src/equipo/agents.mjs": "159c728c95f2593e4ae9f73eec8cec25b73cf38f13dc2720e0e5fc38373806a8",
+ "src/equipo/autonomy.mjs": "e8601d2a3183316f5f6f30f94b391f800485fb54f163dfb135a4b7a872ac5ead",
+ "src/equipo/specialists.mjs": "0e4d71565113c9fc265cf21a034524624867524e1c669b3c040557feb1dd9a20",
+ "tests/equipo/autonomy.test.mjs": "6a761499e34818abd8721ea9ab57c7c3b7266a0445338f15ead034c9155c469c",
+ "tests/equipo/orders.test.mjs": "e5220dedb69e5e77245c17d3c4fbb72b1fa9de0592f08678fc02f1b407808617",
+ "src/equipo/customer-contact.mjs": "c163c46904615cb5d05c6c9bda88a9b950cc2be8bcc18295a848bf7690425e32",
+ "src/equipo/accounts.mjs": "98eb7da6a7ac8262fbe2c714434abd5779b3ee4ca09b2884008b85f3a5528779",
+ "src/equipo/mail-triage.mjs": "d04e22f0425b43d8fa3337033179d55b8a275bf743c9ff4b73792322435358e2",
+ "tests/equipo/accounts.test.mjs": "dca150f5e7a64f88fe39859a1c1187b2d0121a3c90dfaafe91c7229b9748885f",
+ "src/erp/money.ts": "dd7897b109b151057bc612a8d4d60f4e22d0688f1e1d40654b9515e73d0c99ec",
+ "src/erp/surcharge.ts": "1124ad12021817110b6c89064fafc0b443a828840a13f6fed4cbbcd631d7beaf",
+ "tests/erp/surcharge.test.mjs": "fb77f752236b3f8e81af7d59c7f6b55aa6c656d6fe0a02c769486714fe08c729",
+ "src/equipo/hash.mjs": "709a71cc0b20a865f68cc087dd4459d6efcfc7f64ec85fe1239707d2aaf178c9",
+ "src/equipo/orders.mjs": "f221758763a28203126d1dec8f3501fe96143d9ce19b06903ae7a85944e58af8"
+}

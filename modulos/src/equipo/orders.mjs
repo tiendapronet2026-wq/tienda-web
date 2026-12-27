@@ -61,6 +61,20 @@ export function classifyOrder(message, history = []) {
   return { kind, agents, task, priority };
 }
 
+const REPORT = /\b(informes?|reportes?|diagnosticos?)\b/;
+const EXTERNAL = /\b(publica\w*|publique\w*|envia\w*|envie\w*|manda\w*|pagar?|compra\w*|gasta\w*|activa\w*|elimina\w*|borra\w*|cambia\w*|cambie\w*|actualiza\w*|actualice\w*|modifica\w*)\b/;
+/** Orden de SOLO informes a varios profesionales nombrados: es preparación y no pide aprobación. Devuelve la parte de cada uno, o null. */
+export function reportParts(order, message) {
+  const t = norm(message);
+  if (order.agents.length < 2 || !REPORT.test(t) || EXTERNAL.test(t)) return null;
+  const clauses = String(message).split(/[;\n]|\.\s+/).map((c) => c.trim()).filter(Boolean);
+  return order.agents.map((agent) => {
+    const re = NAMES.find(([id]) => id === agent)?.[1];
+    const own = re && clauses.find((c) => re.test(norm(c)) && REPORT.test(norm(c)));
+    return { ...order, kind: 'orden', agents: [agent], task: (own ? own.replace(/^.*?:\s*(?=\p{Lu}\p{Ll}+,)/u, '') : delegatedTask(agent, order.task)).slice(0, 300) };
+  });
+}
+
 /** Clave estable por agente + orden + día: la misma orden repetida el mismo día no crea otra tarea. */
 export function orderKey(agent, task, day) {
   let h = 5381; const s = `${agent}|${norm(task)}|${day}`;

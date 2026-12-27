@@ -1,42 +1,10 @@
 [
  {
-  "id": "profesionales",
-  "nombre": "Cerebros y profesionales digitales",
-  "version": "1.0.0",
-  "origen": "nba@d5b105a6",
-  "permisos": "Ninguna escritura; publicar, enviar o gastar exige aprobación humana.",
-  "env": []
- },
- {
-  "id": "ordenes",
-  "nombre": "Órdenes de trabajo",
-  "version": "1.0.0",
-  "origen": "nba@d5b105a6",
-  "permisos": "Crea propuestas; no ejecuta sin aprobación.",
-  "env": []
- },
- {
-  "id": "crm",
-  "nombre": "CRM: contactos, cuentas y correo",
-  "version": "1.0.0",
-  "origen": "nba@d5b105a6",
-  "permisos": "Arma borradores; no envía.",
-  "env": []
- },
- {
   "id": "finanzas",
   "nombre": "Finanzas e indicadores",
   "version": "1.0.0",
   "origen": "nba@d5b105a6",
   "permisos": "Solo lectura agregada.",
-  "env": []
- },
- {
-  "id": "caja",
-  "nombre": "Caja y cobranzas: importes y recargos",
-  "version": "1.0.0",
-  "origen": "nba@d5b105a6",
-  "permisos": "Cálculo puro; no mueve fondos.",
   "env": []
  },
  {
@@ -53,6 +21,38 @@
   "version": "1.0.0",
   "origen": "base@65b9632",
   "permisos": "Solo lectura y pruebas locales.",
+  "env": []
+ },
+ {
+  "id": "profesionales",
+  "nombre": "Cerebros y profesionales digitales",
+  "version": "1.0.0",
+  "origen": "nba@66559e1e",
+  "permisos": "Ninguna escritura; publicar, enviar o gastar exige aprobación humana.",
+  "env": []
+ },
+ {
+  "id": "ordenes",
+  "nombre": "Órdenes de trabajo",
+  "version": "1.0.0",
+  "origen": "nba@66559e1e",
+  "permisos": "Crea propuestas; no ejecuta sin aprobación.",
+  "env": []
+ },
+ {
+  "id": "crm",
+  "nombre": "CRM: contactos, cuentas y correo",
+  "version": "1.0.0",
+  "origen": "nba@66559e1e",
+  "permisos": "Arma borradores; no envía.",
+  "env": []
+ },
+ {
+  "id": "caja",
+  "nombre": "Caja y cobranzas: importes y recargos",
+  "version": "1.0.0",
+  "origen": "nba@66559e1e",
+  "permisos": "Cálculo puro; no mueve fondos.",
   "env": []
  }
 ]
