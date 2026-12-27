@@ -17,7 +17,15 @@ Qué se tomó del proyecto modelo y de los kits el 26/12/2026. El proyecto model
 | Base Maestra | Repositorio privado, versión no comprobada | Por referencia | Pendiente de acceso | Notion, Protocolo maestro 0.15 |
 | Tokens visuales | Tienda Pro | Ya existe | Mantener | `src/app/globals.css` |
 | Mercado Pago, WhatsApp, entrega digital, CRM de conversaciones | Tienda Pro | Ya existe | Mantener | `src/lib` |
-| Pruebas de base con PostgreSQL temporal | Proyecto modelo | Requiere PostgreSQL local | No aplicar ahora | |
+| Oficina, profesionales y conversación en diálogo | Proyecto modelo (`37a6452`) | Conceptual | Reescribir | `src/lib/oficina`, `src/app/control/mm/oficina` |
+| Mesa de decisiones y órdenes de trabajo | Proyecto modelo (`37a6452`) | Conceptual | Reescribir sobre `bridge_tasks` | `src/app/actions/oficina.ts` |
+| Reuniones con cierre y límite por tema | Proyecto modelo (`37a6452`) | Conceptual | Reescribir | `src/lib/oficina/revision.ts` |
+| Biblioteca, universidad y formación | Proyecto modelo (`37a6452`) | Conceptual | Reescribir con cursos oficiales gratuitos | `office_library` |
+| Autonomía controlada y control de consumo | Proyecto modelo (`37a6452`) | Criterio | Reescribir | `src/lib/oficina/autonomia.ts`, `revision.ts` |
+| Centro de conexiones | Proyecto modelo (`37a6452`) | Conceptual | Reescribir | `src/app/control/mm/conexiones` |
+| Clasificación de correo | Proyecto modelo (`37a6452`) | Requiere una casilla | Bloqueado, sin casilla autorizada | |
+| Patrimonio 2027 de ALQUIMIA | Rama privada, sin acceso desde esta PC | | Pendiente de acceso; no bloquea | |
+| Pruebas de base | Proyecto modelo, criterio | PGlite reemplaza a PostgreSQL local | Reescribir | `supabase/tests/embebido` |
 | Facturación fiscal, stock físico, turnos, vehículos, RR. HH. | Proyecto modelo | No corresponde al rubro | No aplicar | |
 | Workers, D1, colas y despliegue de Cloudflare | Proyecto modelo | Incompatible | No aplicar | |
 
@@ -29,5 +37,5 @@ Qué se tomó del proyecto modelo y de los kits el 26/12/2026. El proyecto model
 | Publicación | Orden propia de despliegue | Vercel publica al integrar en `master` |
 | Vuelta atrás | Versión anterior del Worker | Instant Rollback de Vercel |
 | Repositorio | Privado | **Público** |
-| Cerebro digital | En funcionamiento | Definido, con pantallas y un servicio externo |
-| Prueba de base de datos | Automatizada | Pendiente |
+| Cerebro digital | En funcionamiento | Oficina propia por reglas, sin publicar todavía |
+| Prueba de base de datos | Automatizada | Automatizada con PGlite |

@@ -4,6 +4,11 @@ Bitácora de cambios sustantivos (ALQUIMIA). Las entradas **verificadas en produ
 
 ---
 
+## 2026-12-26: etapa 2 (ramas `feat/checkout-seguro`, `feat/portada-crm`, `feat/oficina-digital`)
+
+- Checkout atómico e idempotente, piloto restringido, portada "Próximamente", CRM comercial, inventario con derechos y oficina de la Mente Maestra.
+- Cuatro migraciones nuevas (`20261227010000` a `040000`), **sin aplicar en la base real**.
+
 ## 2026-12-26 — Entorno 2027 (rama `feat/entorno-2027`)
 
 - Nueva misión, reglas y estado: `AGENTS.md`, `docs/STATUS.md`, `docs/MENTE-MAESTRA-2027.md`.

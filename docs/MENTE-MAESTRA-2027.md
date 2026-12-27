@@ -1,6 +1,6 @@
 # Mente Maestra 2027
 
-Cerebro exclusivo de Tienda Pro. **Estado: definición aprobable, no implementada.** Lo que existe hoy está en `docs/STATUS.md`. Los roles se adaptaron de un proyecto modelo a la venta de productos digitales; no comparten memoria, datos ni permisos con él. Los nombres propios los elige Diego.
+Cerebro exclusivo de Tienda Pro. **Estado: oficina implementada por reglas, sin publicar** (ver `docs/STATUS.md`). Los roles se adaptaron de un proyecto modelo a la venta de productos digitales; no comparten memoria, datos ni permisos con él. Los nombres propios los elige Diego.
 
 ## Mente Maestra (dirección digital)
 
@@ -49,8 +49,17 @@ Todos empiezan en A1 y A2. Pasar a A3 requiere resultados verificados **y** la a
 
 ## Cómo se implementa
 
-Las capas ya previstas en el repositorio: interpretación, validación, motor de reglas, herramientas autorizadas y auditoría. **El servidor valida cada acción**; el modelo nunca decide permisos. Se empieza por los tres profesionales de la etapa 1, con reglas y datos existentes (`src/lib/sales`, `src/lib/digital`, pedidos), sin modelos pagos.
+| Pieza | Lugar |
+|---|---|
+| Equipo, permisos y niveles | `src/lib/oficina/equipo.ts`, `autonomia.ts` |
+| Revisión de datos, informe y reuniones | `src/lib/oficina/revision.ts` |
+| Totales de la tienda, sin datos personales | Función `office_snapshot()` |
+| Pantallas | `/control/mm/oficina`, `decisiones`, `reuniones`, `biblioteca`, `conexiones` |
+
+Un hallazgo se convierte en orden, la orden espera a la cuenta propietaria y se cierra con evidencia. Hoy los profesionales **revisan y proponen por reglas**: no conversan ni ejecutan por su cuenta. Aprobar una orden no envía mensajes, no publica y no cobra.
+
+Las capas previstas para avanzar: interpretación, validación, motor de reglas, herramientas autorizadas y auditoría. **El servidor valida cada acción**; el modelo nunca decide permisos. Se empieza por los tres profesionales de la etapa 1, con reglas y datos existentes (`src/lib/sales`, `src/lib/digital`, pedidos), sin modelos pagos.
 
 Se considera listo un profesional cuando: tiene permisos comprobados en el servidor con pruebas negativas, deja auditoría, puede apagarse por separado, y su indicador sale de datos reales.
 
-Pendiente de decidir: nombres propios, y si las pantallas `/control/mm` siguen usando el servicio externo actual o pasan a datos propios. Para cumplir la independencia, la recomendación es lo segundo.
+Pendiente de decidir: nombres propios, y si se retira el servicio externo M&M. La oficina ya no depende de él.

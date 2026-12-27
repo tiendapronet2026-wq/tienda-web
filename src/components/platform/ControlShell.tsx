@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const nav = [
   { href: "/control", label: "Inicio", icon: "◉" },
-  { href: "/control/mm", label: "M&M", icon: "◈" },
+  { href: "/control/mm/oficina", label: "Mente Maestra", icon: "◈" },
   { href: "/control/instalaciones", label: "Instalaciones", icon: "⬡" },
   { href: "/control/clientes", label: "Clientes", icon: "◎" },
   { href: "/control/proyectos", label: "Proyectos", icon: "▣" },
@@ -31,7 +31,7 @@ export function ControlShell({ children }: { children: React.ReactNode }) {
         </div>
         <nav className="flex gap-1 overflow-x-auto px-2 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-6">
           {nav.map((item) => {
-            const active = pathname === item.href || (item.href !== "/control" && pathname.startsWith(item.href));
+            const active = pathname === item.href || (item.href !== "/control" && pathname.startsWith(item.href.replace("/oficina", "")));
             return (
               <Link
                 key={item.href}

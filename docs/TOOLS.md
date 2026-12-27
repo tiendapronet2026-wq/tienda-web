@@ -10,6 +10,7 @@ Todo es gratuito. Antes de agregar algo: fuente oficial, licencia, versión, cos
 | GitHub CLI | 2.100.0 | MIT | Repositorio y PR |
 | Node.js y npm | 24.22.1 y 11.19.1 | MIT y Artistic-2.0 | Ejecutar y compilar (mínimo: Node 22) |
 | gitleaks | 8.30.1 | MIT | Detectar secretos |
+| PGlite | Ver `package.json` | Apache-2.0 | PostgreSQL embebido, solo para pruebas |
 
 Opcionales, no hacen falta para verificar ni publicar: Supabase CLI, Vercel CLI, Docker y PostgreSQL.
 
@@ -18,7 +19,7 @@ Opcionales, no hacen falta para verificar ni publicar: Supabase CLI, Vercel CLI,
 | Conector | Alcance | Estado |
 |---|---|---|
 | `supabase-tiendapro` | Solo lectura, solo este proyecto | Declarado, falta iniciar sesión |
-| `vercel` | Según la cuenta que inicie sesión | Declarado, falta iniciar sesión |
+| `vercel` | Según la cuenta que inicie sesión | Declarado. El 26/12/2026 se usó Vercel CLI con la cuenta propietaria |
 
 Mercado Pago y Meta no tienen conector para agentes a propósito: mueven dinero y mensajes, y la tienda ya los integra en el servidor.
 

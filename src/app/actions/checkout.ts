@@ -76,7 +76,8 @@ async function createOrderFromCart(formData: FormData): Promise<string> {
   const requiresShipping = cartRequiresShipping(lines);
   const shipping = requiresShipping ? parseShipping(formData) : null;
 
-  let notes: string | null = shipping?.notes ?? null;
+  // La marca de prueba interna solo la pone el servidor.
+  let notes: string | null = shipping?.notes?.replaceAll(DIGITAL_TEST_ORDER_MARKER, "").trim() || null;
   const cookieStore = await cookies();
   const salesCid = cookieStore.get(SALES_ATTRIBUTION_COOKIE_CID)?.value;
   const salesSrc = cookieStore.get(SALES_ATTRIBUTION_COOKIE_SRC)?.value;

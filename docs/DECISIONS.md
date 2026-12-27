@@ -2,6 +2,16 @@
 
 Una entrada por decisión, la más nueva arriba. No se borran: si una cambia, se agrega otra que la reemplaza.
 
+## 2026-12-26, etapa 2
+
+- **GitHub (Diego).** Se publica con la cuenta propietaria del repositorio, mediante configuración propia de esta carpeta. No se amplían permisos a otras cuentas.
+- **Portada "Próximamente" (Diego).** El catálogo queda listo y oculto hasta abrir el sitio con una variable.
+- **El pedido se crea en una sola función de base**, con precio y stock leídos ahí. El usuario no vuelve a tener permiso de inserción directa.
+- **Derechos de venta en la base.** Un producto digital sin derecho acreditado no se vende ni se entrega, aunque alguien lo active. La planilla nunca importa licencias.
+- **Mente Maestra con datos propios y reglas fijas**, sin modelos pagos. Las órdenes usan la tabla `bridge_tasks` existente y no salen a GitHub, porque el repositorio es público. El servicio externo se conserva.
+- **Nombres de los profesionales:** pendientes de Diego. Mientras tanto se muestran por su función.
+- **Pruebas de base con PGlite**, sin instalar PostgreSQL ni Docker. Reemplaza "no aplicar" de la matriz de transferencia.
+
 ## 2026-12-26
 
 - **Misión comercial (Diego).** Tienda de productos digitales con administración propia. SaaS y showroom dejan de ser prioridad, se conservan. Reemplaza la visión de septiembre de 2026.

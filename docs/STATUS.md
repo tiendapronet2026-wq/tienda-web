@@ -1,48 +1,57 @@
 # Estado de Tienda Pro
 
-Actualizado: 26/12/2026. Commit de producción revisado: `296414d` (10/10/2026).
-**Comprobado** = visto funcionando o ejecutado. **Implementado** = existe en el código, sin prueba de punta a punta. **Pendiente** = falta hacerlo.
+Actualizado: 26/12/2026. En producción: commit `296414d` (10/10/2026). **Nada de la etapa 2 está publicado todavía.**
 
-## Qué funciona y qué no
+| Palabra | Significa |
+|---|---|
+| Existente | Ya estaba y se conserva |
+| Adaptado | Se tomó una idea de otro proyecto y se reescribió acá |
+| Implementado | Está en el código |
+| Certificado | Pasó `npm run verificar`, con pruebas de base embebida si toca datos |
+| Publicado | Está en producción |
+| Bloqueado | Depende de algo externo |
 
-| Área | Estado | Detalle |
+## Componentes
+
+| Componente | Estado | Rama o detalle |
 |---|---|---|
-| Sitio público e ingreso | Comprobado | Las páginas responden y las áreas privadas exigen sesión |
-| Lint, pruebas unitarias y compilación | Comprobado | Verificador local, ver `docs/RELEASE.md` |
-| Catálogo, precios, costos y presupuestos | Implementado | Con pruebas unitarias; sin recorrido con datos reales en esta revisión |
-| Carrito, checkout y pedidos | **En riesgo** | Ver el bloqueo 1 |
-| Mercado Pago | Implementado | OAuth, Orders y webhook con firma; apagado por flags, sin cobro real |
-| Entrega digital | Implementado | Permisos por compra y "Mis compras"; falta el recorrido real |
-| WhatsApp y Messenger | Implementado | Bot por reglas y panel de conversaciones; apagados por flags |
-| CRM | Parcial | Hay clientes y conversaciones; falta el embudo de interesados con seguimiento |
-| Campañas de Meta | Pendiente | Solo existe la atribución de ventas por enlace |
-| Mente Maestra | Parcial | Pantallas en `/control/mm` conectadas a un servicio externo; `src/lib/agents` es una simulación |
-| SEO básico | Pendiente | No hay `robots.txt` ni `sitemap.xml` |
-| Portada | Pendiente | Todavía describe la plataforma anterior, no la tienda de productos digitales |
-| Fábrica de tiendas y SaaS | Conservado | Varias pantallas usan datos de demostración |
+| Reglas, verificador incremental y recuperación | Adaptado, certificado | `feat/entorno-2027` |
+| Checkout: pedido atómico, precio en servidor, idempotencia, piloto restringido | Implementado, certificado | PR 33. Migración `20261227010000` sin aplicar |
+| Webhook de Mercado Pago y entrega tras pago acreditado | Existente, corregido y certificado | PR 33. Sin cobro real |
+| Portada "Próximamente" | Implementado, certificado | `feat/portada-crm`. El catálogo se conserva oculto |
+| CRM: clientes, oportunidades, bandeja, pedidos y pagos, archivos, seguimiento, indicadores | Implementado, certificado | `feat/portada-crm`. Migración `20261227020000` sin aplicar |
+| Inventario digital con control de derechos | Implementado | `feat/oficina-digital`. Migración `20261227030000` sin aplicar |
+| Mente Maestra: oficina, decisiones, reuniones, biblioteca, universidad, conexiones y consumo | Adaptado, implementado | `feat/oficina-digital`. Migración `20261227040000` sin aplicar |
+| Servicio externo M&M (`/control/mm`) | Existente | Se conserva |
+| Gestión de correo | Bloqueado | Sin casilla autorizada para Tienda Pro |
+| WhatsApp | Implementado, bloqueado | Meta todavía revisa la cuenta y el número no está verificado |
+| Messenger | Existente, bloqueado | Sin página de Facebook en el portafolio comercial |
+| Pack +150 | Bloqueado | Sin licencia de reventa acreditada. La base impide venderlo |
+| Campañas de Meta | Pendiente | Requiere presupuesto aprobado |
+| Fábrica de tiendas y SaaS | Existente | Se conserva sin ampliarse |
 
-## Bloqueos
+La certificación vigente de cada rama se consulta con `npm run verificar:estado`.
 
-1. **El checkout publicado probablemente no pueda crear pedidos.** Según el PR 33, la migración `20261016020000_tiendapro_pilot_digital_1000` ya está aplicada y quita al usuario el permiso de insertar pedidos. El código publicado todavía inserta como usuario; el PR 33 lo corrige. Falta confirmarlo en la base e integrar el PR.
-2. **Permiso de escritura en GitHub** para la cuenta con la que se trabaja en esta PC.
-3. **Supabase:** nadie comprobó desde esta PC qué migraciones y políticas están aplicadas.
-4. **Vercel:** sin acceso de lectura a despliegues y variables.
-5. **Contenido del pack:** falta documentar el derecho de reventa. Sin eso no se vende.
-6. **WhatsApp:** faltan el número y aceptar los costos de mensajería de Meta.
-7. **Cobro de prueba de ARS 1.000:** requiere autorización.
+## Para publicar
 
-## Orden comercial
+1. Iniciar sesión en Supabase y comprobar migraciones, permisos y políticas reales. **Nadie lo comprobó todavía.**
+2. Autorización de Diego y copia previa. Aplicar en orden `20261227010000`, `020000`, `030000` y `040000`.
+3. Definir `TIENDAPRO_PILOT_ALLOWED_EMAILS` en Vercel con los usuarios de prueba.
+4. Integrar `feat/oficina-digital`, que contiene a las demás, y correr `npm run verificar:produccion`.
+5. Cobro de prueba de ARS 1.000 con el archivo original de prueba, solo con autorización.
 
-1. Integrar el PR 33 y confirmar que un pedido se crea.
-2. Cobro de prueba con Mercado Pago, entrega y devolución.
-3. Pack digital: derechos, contenido, precio y ficha ([lista](digital-pack-go-live-checklist.md)).
-4. Portada y ficha enfocadas en productos digitales, SEO básico y cabeceras de seguridad.
-5. WhatsApp y embudo de interesados en el CRM.
-6. Mente Maestra con los primeros profesionales ([definición](MENTE-MAESTRA-2027.md)).
-7. Campañas de Meta, con presupuesto aprobado.
+## Variables nuevas
+
+| Variable | Efecto |
+|---|---|
+| `TIENDAPRO_SITIO_PUBLICO=abierto` | Muestra el catálogo en lugar de "Próximamente" |
+| `TIENDAPRO_PILOT_ALLOWED_EMAILS` | Quién puede comprar el piloto. Vacía: nadie |
+| `TIENDAPRO_WHATSAPP_RECEPCION=1` | Guarda mensajes entrantes sin responder |
 
 ## Deuda registrada
 
 - Hay pantallas de otro negocio dentro de este repositorio público (`src/app/control/mm/proyectos/casa-leon` y rutas asociadas). Separarlas en un cambio propio, sin perder funciones.
-- Las pruebas SQL de `supabase/tests/isolated` necesitan PostgreSQL y un archivo base que ya no está en `migrations`. No se ejecutan.
+- Las vistas previas de Vercel parecen usar la misma base que producción. Confirmarlo y separarlas cuando no tenga costo.
+- Comparar los cerca de 25 archivos sin publicar de la computadora anterior.
+- Gratis y recomendado: 2FA en Vercel, y análisis de secretos con protección de push en GitHub.
 - Las ramas remotas ya integradas se pueden borrar con autorización.

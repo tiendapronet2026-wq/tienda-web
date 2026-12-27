@@ -25,6 +25,7 @@ const DB_ERRORS: Record<string, string> = {
   carrito_vacio: "vacio",
   cantidad_invalida: "no_disponible",
   producto_no_disponible: "no_disponible",
+  derechos_no_acreditados: "no_disponible",
   stock_insuficiente: "stock",
 };
 

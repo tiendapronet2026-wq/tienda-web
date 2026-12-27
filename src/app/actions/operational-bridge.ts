@@ -90,6 +90,8 @@ export async function dispatchOperationalTask(taskId: string) {
   if (task.status !== "approved") {
     return { ok: false, error: "Aprobá la tarea antes de despachar" };
   }
+  // Las órdenes de la oficina son internas: no se publican como issue en un repositorio público.
+  if ("oficina" in task.resources) return { ok: false, error: "Esta orden se cierra desde la mesa de decisiones" };
 
   const dispatch = await dispatchBridgeTaskViaGitHubIssue({
     taskId,
