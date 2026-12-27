@@ -16,7 +16,7 @@ describe("tienda en modo próximamente", () => {
     for (const ruta of ["/productos", "/productos/x", "/oferta/pack-150", "/demos", "/servicios/web", "/modulos", "/cotizacion"]) {
       expect(rutaOcultaPorProximamente(ruta), ruta).toBe(true);
     }
-    for (const ruta of ["/", "/login", "/registro", "/admin/productos", "/control", "/app/modulos", "/piloto/digital-1000", "/carrito", "/checkout", "/mis-compras", "/api/webhooks/mercadopago/orders", "/productos-x"]) {
+    for (const ruta of ["/", "/privacidad", "/login", "/registro", "/admin/productos", "/control", "/app/modulos", "/piloto/digital-1000", "/carrito", "/checkout", "/mis-compras", "/api/webhooks/mercadopago/orders", "/productos-x"]) {
       expect(rutaOcultaPorProximamente(ruta), ruta).toBe(false);
     }
   });
