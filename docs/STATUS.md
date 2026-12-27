@@ -20,8 +20,8 @@ Actualizado: 26/12/2026. En producción: commit `296414d` (10/10/2026). **Nada d
 | Webhook de Mercado Pago y entrega tras pago acreditado | Existente, corregido y certificado | PR 33. Sin cobro real |
 | Portada "Próximamente" | Implementado, certificado | `feat/portada-crm`. El catálogo se conserva oculto |
 | CRM: clientes, oportunidades, bandeja, pedidos y pagos, archivos, seguimiento, indicadores | Implementado, certificado | `feat/portada-crm`. Migración `20261227020000` sin aplicar |
-| Inventario digital con control de derechos | Implementado | `feat/oficina-digital`. Migración `20261227030000` sin aplicar |
-| Mente Maestra: oficina, decisiones, reuniones, biblioteca, universidad, conexiones y consumo | Adaptado, implementado | `feat/oficina-digital`. Migración `20261227040000` sin aplicar |
+| Inventario digital con control de derechos | Implementado, certificado | `feat/oficina-digital`. Migración `20261227030000` sin aplicar |
+| Mente Maestra: oficina, decisiones, reuniones, biblioteca, universidad, conexiones y consumo | Adaptado, certificado | `feat/oficina-digital`. Migración `20261227040000` sin aplicar |
 | Servicio externo M&M (`/control/mm`) | Existente | Se conserva |
 | Gestión de correo | Bloqueado | Sin casilla autorizada para Tienda Pro |
 | WhatsApp | Implementado, bloqueado | Meta todavía revisa la cuenta y el número no está verificado |
