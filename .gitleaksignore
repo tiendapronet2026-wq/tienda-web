@@ -1,0 +1,9 @@
+# Falsos positivos revisados uno por uno el 26/12/2026: claves públicas de demostración de Supabase local,
+# identificadores de idempotencia de pruebas SQL y un valor de relleno del CI. Ninguno es un secreto real.
+225431f193a83d7423802f83aab21f594e312909:.cursor/install.sh:jwt:19
+225431f193a83d7423802f83aab21f594e312909:.cursor/install.sh:jwt:20
+225431f193a83d7423802f83aab21f594e312909:.cursor/start.sh:curl-auth-header:56
+225431f193a83d7423802f83aab21f594e312909:.cursor/start.sh:jwt:56
+b24df3405af22acbfe418a7a715394c7ee25960c:supabase/tests/isolated/product_channel_price_g3e_scenarios.sql:generic-api-key:112
+b24df3405af22acbfe418a7a715394c7ee25960c:supabase/tests/isolated/product_channel_price_g3e_scenarios.sql:generic-api-key:85
+b4ead6773c1507b23a1731dc27f5370e15982a42:.github/workflows/ci.yml:generic-api-key:37

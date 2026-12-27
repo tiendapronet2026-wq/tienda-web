@@ -1,0 +1,10 @@
+title = "Tienda Pro"
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Huellas SHA-256 del libro de migraciones (no son secretos)"
+condition = "AND"
+paths = ['''^supabase/MIGRACIONES\.json$''']
+regexes = ['''[0-9a-f]{64}''']
+regexTarget = "line"

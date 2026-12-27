@@ -1,14 +1,11 @@
 ---
-description: Reglas nucleus TiendaPro — repo único, visión plataforma, modelos, autonomía
+description: Reglas núcleo de Tienda Pro
 alwaysApply: true
 ---
 
-# TiendaPro — núcleo
+# Tienda Pro: núcleo
 
-- Repo autorizado: **tiendapronet2026-wq/tienda-web** (`master`). Fuente de verdad: **`AGENTS.md`**.
-- Plataforma SaaS **modular multicliente**. **Control** `/control` vs **App** `/app` — no confundir. Ver `docs/architecture-modular.md`.
-- Supabase TiendaPro: ref **`dnptsudsxrcamtxfiszh`**. Obsoleta: `lwenyboejvwuopsenrwx`. **Sin SQL remoto** hasta MCP liste TiendaPro. **Nunca** Casa León / `casa-leon-prod`.
-- Vercel: proyecto **`tienda-web`** (equipo `tiendapronet2026-wqs-projects`). Verificar deployment **completed**, no solo URL.
-- **Modelos:** Composer **2.5** por defecto; otros solo si el usuario lo pide expresamente; no cambiar modelo de runs Cloud ya activos; la UI de Cursor manda.
-- Autonomía rutinaria; autorización para irreversibles, producción no pedida y SQL remoto.
-- Informe al cerrar entregas (plantilla en `AGENTS.md`).
+- Leer **`AGENTS.md`** (fuente única de reglas) y `docs/STATUS.md`.
+- Misión: tienda online de **productos digitales** con administración propia. SaaS y showroom se conservan, no se amplían.
+- Supabase `dnptsudsxrcamtxfiszh`, Vercel `tienda-web`. Nada de otros negocios. Sin SQL remoto sin autorización.
+- Antes de publicar: `npm run verificar`. Repositorio público: sin datos internos.

@@ -6,6 +6,7 @@ import { BrandingStyles } from "@/components/branding/BrandingStyles";
 import { RecoveryHashRedirect } from "@/components/auth/RecoveryHashRedirect";
 import { loadRuntimeStoreBranding } from "@/lib/branding/load-runtime-branding";
 import { buildStoreMetadata } from "@/lib/branding/metadata";
+import { sitioPublicoAbierto } from "@/lib/site/modo-publico";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.tiendapro.net";
@@ -21,7 +22,9 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const pathname = (await headers()).get("x-pathname") ?? "";
+  const abierto = sitioPublicoAbierto();
   const hidePublicChrome =
+    (!abierto && (pathname === "/" || pathname === "")) ||
     pathname.startsWith("/control") ||
     pathname.startsWith("/app") ||
     pathname.startsWith("/panel") ||
@@ -35,9 +38,9 @@ export default async function RootLayout({
         <BrandingStyles branding={branding} />
         <RecoveryHashRedirect />
         <div className="min-h-screen bg-background text-foreground">
-          {hidePublicChrome ? null : <PublicHeader branding={branding} />}
+          {hidePublicChrome ? null : <PublicHeader branding={branding} abierto={abierto} />}
           <main>{children}</main>
-          {hidePublicChrome ? null : <PublicFooter branding={branding} />}
+          {hidePublicChrome ? null : <PublicFooter branding={branding} abierto={abierto} />}
         </div>
       </body>
     </html>

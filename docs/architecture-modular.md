@@ -1,5 +1,7 @@
 # TiendaPro — Arquitectura modular consolidada
 
+> **Vigencia (26/12/2026):** describe la capa SaaS, que se conserva pero no es prioridad. La misión actual está en `AGENTS.md`.
+
 > **Estado real:** monolito modular Next.js · Supabase `dnptsudsxrcamtxfiszh` con migraciones aplicadas · producción en `www.tiendapro.net`  
 > **Producto:** sistema operativo comercial/productivo con capa SaaS multi-tenant preparada · no mezclar con Casa León
 
