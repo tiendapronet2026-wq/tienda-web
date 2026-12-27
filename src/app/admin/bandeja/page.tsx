@@ -3,8 +3,8 @@ import { accionConversacion, responderConversacion } from "@/app/admin/actions/c
 import { CrmForm } from "@/components/crm/CrmForm";
 import { Vacio, campo } from "@/components/crm/piezas";
 import { requireAdmin } from "@/lib/auth/session";
-import { CANAL_NOMBRE, CONVERSACION_ESTADO, dentroDeVentana, fechaHora, nombreContacto } from "@/lib/crm/reglas";
-import { isFacebookSalesEnabled, isWhatsAppSalesEnabled } from "@/lib/sales/flags";
+import { CANAL_NOMBRE, CONVERSACION_ESTADO, dentroDeVentana, fechaHora, horasDeVentana, nombreContacto } from "@/lib/crm/reglas";
+import { isFacebookSalesEnabled, isWhatsAppReplyEnabled } from "@/lib/sales/flags";
 import { createClient } from "@/lib/supabase/server";
 
 const SELECT = "id, channel, state, handoff_requested, last_message_at, contact_id, crm_contacts!contact_id(full_name, phone, email, source)";
@@ -37,11 +37,13 @@ export default async function BandejaPage({ searchParams }: { searchParams: Prom
   const hilo = mensajes.data ?? [];
   const espera = (f: Fila) => f.state !== "closed" && (f.handoff_requested || f.state === "handoff");
 
+  const ultimoEntrante = hilo.find((m) => m.direction === "inbound")?.created_at;
+  const horas = horasDeVentana(ultimoEntrante);
   let aviso: string | null = null;
   if (actual) {
-    const encendido = actual.channel === "whatsapp_business" ? isWhatsAppSalesEnabled() : isFacebookSalesEnabled();
+    const encendido = actual.channel === "whatsapp_business" ? isWhatsAppReplyEnabled() : isFacebookSalesEnabled();
     if (!encendido) aviso = "El envío está apagado hasta que se autorice el canal.";
-    else if (!dentroDeVentana(hilo.find((m) => m.direction === "inbound")?.created_at))
+    else if (!dentroDeVentana(ultimoEntrante))
       aviso = "Pasaron más de 24 horas desde su último mensaje. Escribirle ahora puede tener costo.";
   }
 
@@ -119,6 +121,11 @@ export default async function BandejaPage({ searchParams }: { searchParams: Prom
             </ol>
             <div className="border-t border-border p-4">
               {aviso && <p className="mb-3 text-sm text-warning">{aviso}</p>}
+              {!aviso && (
+                <p className="mb-3 text-sm text-muted">
+                  {horas ? `Quedan ${horas} h para responder sin costo.` : "Queda menos de 1 h para responder sin costo."}
+                </p>
+              )}
               <CrmForm key={actual.id} accion={responderConversacion} boton="Enviar" deshabilitado={Boolean(aviso)}>
                 <input type="hidden" name="id" value={actual.id} />
                 <textarea name="text" required maxLength={2000} rows={2} disabled={Boolean(aviso)} aria-label="Respuesta" placeholder="Escribí tu respuesta" className={`${campo} h-auto py-2 disabled:opacity-60`} />

@@ -24,7 +24,7 @@ Actualizado: 27/12/2026. En producción: la etapa 2 completa (PR 35, `98b0256`),
 | Mente Maestra: oficina, decisiones, reuniones, biblioteca, universidad, conexiones y consumo | Adaptado, certificado | PR 35. Publicado |
 | Servicio externo M&M (`/control/mm`) | Existente | Se conserva |
 | Política de privacidad y eliminación de datos | Implementado, certificado, publicado | PR 36 |
-| Entrega privada: archivo en depósito cerrado y enlace que vence | Implementado, certificado | Requiere `20261227050000`. Sin archivo de prueba cargado |
+| Entrega privada: archivo en depósito cerrado y enlace que vence | Implementado, certificado | Publicado, con un archivo original de prueba. Falta probar la descarga con una compra |
 | Gestión de correo | Pendiente | Casilla de Tienda Pro definida, sin conectar |
 | WhatsApp | Publicado: guarda lo recibido | Bot apagado. Sin ningún mensaje real recibido todavía |
 | Messenger | Existente, bloqueado | Página en el portafolio y `META_PAGE_ID` cargado. Faltan el token de página y la revisión de Meta |
@@ -36,7 +36,7 @@ La certificación vigente de cada rama se consulta con `npm run verificar:estado
 
 ## Para completar la venta
 
-1. Aplicar `20261227050000` y cargar un archivo original de prueba en el depósito `entregas`.
+1. Atender solo a quien escribe primero, con seguimiento dentro de las 24 horas.
 2. Enviar un mensaje real por WhatsApp y confirmar que aparece en la bandeja.
 3. Cobro de prueba de ARS 1.000, solo con autorización.
 
@@ -47,6 +47,7 @@ La certificación vigente de cada rama se consulta con `npm run verificar:estado
 | `TIENDAPRO_SITIO_PUBLICO=abierto` | Muestra el catálogo en lugar de "Próximamente" |
 | `TIENDAPRO_PILOT_ALLOWED_EMAILS` | Quién puede comprar el piloto. Vacía: nadie |
 | `TIENDAPRO_WHATSAPP_RECEPCION=1` | Guarda mensajes entrantes sin responder |
+| `TIENDAPRO_WHATSAPP_ENVIO=1` | Permite responder a mano desde la bandeja, dentro de las 24 horas. No enciende el asistente |
 
 ## Deuda registrada
 

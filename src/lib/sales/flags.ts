@@ -8,6 +8,11 @@ export function isWhatsAppReceptionEnabled(): boolean {
   return process.env.TIENDAPRO_WHATSAPP_RECEPCION === "1";
 }
 
+/** Responder a mano desde la bandeja, sin encender el asistente automático. Default: desactivado. */
+export function isWhatsAppReplyEnabled(): boolean {
+  return process.env.TIENDAPRO_WHATSAPP_ENVIO === "1" || isWhatsAppSalesEnabled();
+}
+
 /** Activar canal WhatsApp Business Cloud API (webhook + bot). Default: desactivado. */
 export function isWhatsAppSalesEnabled(): boolean {
   return process.env.TIENDAPRO_WHATSAPP_SALES_ENABLED === "1";

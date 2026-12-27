@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { cambioManualPermitido, dentroDeVentana, type Etapa } from "@/lib/crm/reglas";
 import { closeSalesConversation, recordOutboundMessage } from "@/lib/sales/conversation-repository";
-import { isFacebookSalesEnabled, isWhatsAppSalesEnabled } from "@/lib/sales/flags";
+import { isFacebookSalesEnabled, isWhatsAppReplyEnabled } from "@/lib/sales/flags";
 import { MetaMessengerProvider } from "@/lib/sales/meta/meta-messenger-provider";
 import { WhatsAppCloudProvider } from "@/lib/sales/meta/whatsapp-cloud-provider";
 
@@ -145,7 +145,7 @@ export async function responderConversacion(_: CrmResultado, form: FormData): Pr
   if (!conv) return { error: "La conversación ya no existe." };
 
   const whatsapp = conv.channel === "whatsapp_business";
-  if (!(whatsapp ? isWhatsAppSalesEnabled() : isFacebookSalesEnabled())) {
+  if (!(whatsapp ? isWhatsAppReplyEnabled() : isFacebookSalesEnabled())) {
     return { error: "El envío está apagado hasta que se autorice el canal." };
   }
   const { data: ultimo } = await admin
