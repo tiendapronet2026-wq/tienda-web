@@ -48,6 +48,7 @@
     "20261227040000_tiendapro_oficina_digital.sql": "decd8dbed5fefd5488c7b58e490cb84d2f28a5441b945d09f28deadce91803a3",
     "20261227050000_tiendapro_entrega_privada.sql": "19ef4bb3877eee784cefdf2a165b7cbd9fbba80b120033f84cd3bbe7ebd0f99b",
     "20261227060000_tiendapro_credenciales_solo_servidor.sql": "60e74ae5a9bdb3bbe3becb5cd79e29200d57e08ab80668b43b95af89c11f7328",
-    "20261227070000_tiendapro_categorias_y_procedimientos.sql": "add4e7ffaf97299672c8150d8345e25b59182dfc1a78965040e0b046b281d940"
+    "20261227070000_tiendapro_categorias_y_procedimientos.sql": "add4e7ffaf97299672c8150d8345e25b59182dfc1a78965040e0b046b281d940",
+    "20261227080000_tiendapro_lectura_conexiones_servidor.sql": "5221bcf2fee7dae22e905f65fcf79d4fb30d067a6e6c2270fd7abaefbfc802e4"
   }
 }

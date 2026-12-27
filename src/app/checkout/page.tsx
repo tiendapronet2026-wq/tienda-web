@@ -1,3 +1,4 @@
+import { shouldUseMercadoPagoOrdersCheckout } from "@/lib/integrations/mercadopago/mp-checkout";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { randomUUID } from "crypto";
@@ -41,6 +42,7 @@ export default async function CheckoutPage() {
   const fulfillmentMode = cartFulfillmentMode(lines);
   const { subtotal, total } = computeOrderTotals(lines);
   const idempotencyKey = randomUUID();
+  const pagoOnline = shouldUseMercadoPagoOrdersCheckout(lines);
   const showDigitalTestFlag =
     digitalSmokeEnabled() && fulfillmentMode === "digital" && !requiresShipping;
 
@@ -50,7 +52,9 @@ export default async function CheckoutPage() {
       <p className="mt-2 text-text-secondary">
         {requiresShipping
           ? "Confirmá envío y datos. El pago online no está activo: el pedido queda registrado como pendiente."
-          : "Confirmá tu pedido digital. No se requiere dirección de envío. El pago online se habilitará en una etapa posterior."}
+          : pagoOnline
+            ? "Confirmá tu pedido y pagá con Mercado Pago. No se requiere dirección de envío."
+            : "Confirmá tu pedido digital. No se requiere dirección de envío. El pago online no está activo."}
       </p>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
@@ -137,10 +141,12 @@ export default async function CheckoutPage() {
             type="submit"
             className="mt-4 flex h-12 w-full items-center justify-center rounded-[var(--radius-lg)] bg-brand text-sm font-semibold text-white hover:bg-brand-hover"
           >
-            Confirmar pedido (sin pago online)
+            {pagoOnline ? "Pagar con Mercado Pago" : "Confirmar pedido (sin pago online)"}
           </button>
           <p className="text-xs text-muted">
-            No se procesará ningún cobro en esta etapa. Un operador validará el pedido.
+            {pagoOnline
+              ? "Pagás en Mercado Pago. La descarga se habilita cuando el pago queda acreditado."
+              : "No se procesará ningún cobro en esta etapa. Un operador validará el pedido."}
           </p>
         </form>
 

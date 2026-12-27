@@ -196,7 +196,7 @@ export function IntegrationsPanel({ connections }: { connections: SafeConnection
                       onClick={() =>
                         startTransition(async () => {
                           const r = await verifyIntegrationConnection(c.id);
-                          setMsg(r.error ?? "Verificación OK.");
+                          setMsg(r.error ?? (r.data?.ok ? "Verificación OK." : (r.data?.message ?? "La verificación falló.")));
                         })
                       }
                     >
