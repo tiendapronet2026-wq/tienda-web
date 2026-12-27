@@ -1,6 +1,6 @@
 # Estado de Tienda Pro
 
-Actualizado: 26/12/2026. En producción: `a8c25e9` (26/12/2026, PR 34), con la portada "Próximamente" y el entorno 2027. `npm run verificar:produccion`: 11 de 11. Versión anterior para volver atrás: `296414d`. **El resto de la etapa 2 no está publicado.**
+Actualizado: 27/12/2026. En producción: `c4aa3dc` (PR 36), con la portada "Próximamente", el entorno 2027 y la política de privacidad. Versión anterior para volver atrás: `a8c25e9`. **El resto de la etapa 2 no está publicado.**
 
 | Palabra | Significa |
 |---|---|
@@ -23,9 +23,10 @@ Actualizado: 26/12/2026. En producción: `a8c25e9` (26/12/2026, PR 34), con la p
 | Inventario digital con control de derechos | Implementado, certificado | PR 35. Migración `20261227030000` sin aplicar |
 | Mente Maestra: oficina, decisiones, reuniones, biblioteca, universidad, conexiones y consumo | Adaptado, certificado | PR 35. Migración `20261227040000` sin aplicar |
 | Servicio externo M&M (`/control/mm`) | Existente | Se conserva |
-| Gestión de correo | Bloqueado | Sin casilla autorizada para Tienda Pro |
-| WhatsApp | Implementado, bloqueado | Meta todavía revisa la cuenta y el número no está verificado |
-| Messenger | Existente, bloqueado | Sin página de Facebook en el portafolio comercial |
+| Política de privacidad y eliminación de datos | Implementado, certificado, publicado | PR 36 |
+| Gestión de correo | Pendiente | Casilla de Tienda Pro definida, sin conectar |
+| WhatsApp | Implementado | Número registrado y suscripto a los avisos el 27/12/2026. Bot apagado. Falta la prueba con un mensaje real |
+| Messenger | Existente, bloqueado | Página en el portafolio y `META_PAGE_ID` cargado. Faltan el token de página y la revisión de Meta |
 | Pack +150 | Bloqueado | Sin licencia de reventa acreditada. La base impide venderlo |
 | Campañas de Meta | Pendiente | Requiere presupuesto aprobado |
 | Fábrica de tiendas y SaaS | Existente | Se conserva sin ampliarse |
@@ -34,9 +35,9 @@ La certificación vigente de cada rama se consulta con `npm run verificar:estado
 
 ## Para publicar
 
-1. Iniciar sesión en Supabase y comprobar migraciones, permisos y políticas reales. **Nadie lo comprobó todavía.**
+1. Hecho el 27/12/2026, solo lectura: tablas, columnas, permisos y políticas reales coinciden con el repositorio anterior a `20261227010000`. Única diferencia: faltan dos políticas de negación en `integration_connection_credentials`, que igual está cerrada (RLS activo, sin permisos para `anon` ni `authenticated`).
 2. Autorización de Diego y copia previa. Aplicar en orden `20261227010000`, `020000`, `030000` y `040000`.
-3. Definir `TIENDAPRO_PILOT_ALLOWED_EMAILS` en Vercel con los usuarios de prueba.
+3. Hecho: `TIENDAPRO_PILOT_ALLOWED_EMAILS` está en Vercel.
 4. Integrar el PR 35, que contiene al 33, y correr `npm run verificar:produccion`.
 5. Cobro de prueba de ARS 1.000 con el archivo original de prueba, solo con autorización.
 
