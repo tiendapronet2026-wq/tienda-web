@@ -176,13 +176,17 @@ export default async function EditProductPage({
     const admin = createAdminClient();
     const { data: deliveryRow } = await admin
       .from("digital_delivery_resources")
-      .select("external_resource_id")
+      .select("external_resource_id, provider")
       .eq("product_id", product.id)
       .eq("active", true)
       .order("created_at", { ascending: true })
       .limit(1)
-      .maybeSingle<{ external_resource_id: string }>();
-    digitalResourceId = deliveryRow?.external_resource_id ?? null;
+      .maybeSingle<{ external_resource_id: string; provider: string }>();
+    digitalResourceId = !deliveryRow
+      ? null
+      : deliveryRow.provider === "supabase_storage"
+        ? `archivo:${deliveryRow.external_resource_id}`
+        : deliveryRow.external_resource_id;
   }
 
   const rpcTotal =
