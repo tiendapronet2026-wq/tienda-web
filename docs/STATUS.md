@@ -1,6 +1,6 @@
 # Estado de Tienda Pro
 
-Actualizado: 27/12/2026. En producción: `c4aa3dc` (PR 36), con la portada "Próximamente", el entorno 2027 y la política de privacidad. Versión anterior para volver atrás: `a8c25e9`. **El resto de la etapa 2 no está publicado.**
+Actualizado: 27/12/2026. En producción: la etapa 2 completa (PR 35, `98b0256`), con las migraciones `20261227010000` a `040000` aplicadas, y la entrega privada. Versión anterior al PR 35: `c4aa3dc`, que ya no puede crear pedidos con la base actual.
 
 | Palabra | Significa |
 |---|---|
@@ -16,16 +16,17 @@ Actualizado: 27/12/2026. En producción: `c4aa3dc` (PR 36), con la portada "Pró
 | Componente | Estado | Rama o detalle |
 |---|---|---|
 | Reglas, verificador incremental y recuperación | Adaptado, certificado, publicado | PR 34 |
-| Checkout: pedido atómico, precio en servidor, idempotencia, piloto restringido | Implementado, certificado | PR 33. Migración `20261227010000` sin aplicar |
-| Webhook de Mercado Pago y entrega tras pago acreditado | Existente, corregido y certificado | PR 33. Sin cobro real |
+| Checkout: pedido atómico, precio en servidor, idempotencia, piloto restringido | Implementado, certificado | PR 35. Publicado |
+| Webhook de Mercado Pago y entrega tras pago acreditado | Existente, corregido y certificado | Publicado. Sin cobro real |
 | Portada "Próximamente" | Implementado, certificado, publicado | PR 34. El catálogo se conserva oculto |
-| CRM: clientes, oportunidades, bandeja, pedidos y pagos, archivos, seguimiento, indicadores | Implementado, certificado | PR 35. Migración `20261227020000` sin aplicar |
-| Inventario digital con control de derechos | Implementado, certificado | PR 35. Migración `20261227030000` sin aplicar |
-| Mente Maestra: oficina, decisiones, reuniones, biblioteca, universidad, conexiones y consumo | Adaptado, certificado | PR 35. Migración `20261227040000` sin aplicar |
+| CRM: clientes, oportunidades, bandeja, pedidos y pagos, archivos, seguimiento, indicadores | Implementado, certificado | PR 35. Publicado |
+| Inventario digital con control de derechos | Implementado, certificado | PR 35. Publicado |
+| Mente Maestra: oficina, decisiones, reuniones, biblioteca, universidad, conexiones y consumo | Adaptado, certificado | PR 35. Publicado |
 | Servicio externo M&M (`/control/mm`) | Existente | Se conserva |
 | Política de privacidad y eliminación de datos | Implementado, certificado, publicado | PR 36 |
+| Entrega privada: archivo en depósito cerrado y enlace que vence | Implementado, certificado | Requiere `20261227050000`. Sin archivo de prueba cargado |
 | Gestión de correo | Pendiente | Casilla de Tienda Pro definida, sin conectar |
-| WhatsApp | Implementado | Número registrado y suscripto a los avisos el 27/12/2026. Bot apagado. Falta la prueba con un mensaje real |
+| WhatsApp | Publicado: guarda lo recibido | Bot apagado. Sin ningún mensaje real recibido todavía |
 | Messenger | Existente, bloqueado | Página en el portafolio y `META_PAGE_ID` cargado. Faltan el token de página y la revisión de Meta |
 | Pack +150 | Bloqueado | Sin licencia de reventa acreditada. La base impide venderlo |
 | Campañas de Meta | Pendiente | Requiere presupuesto aprobado |
@@ -33,13 +34,11 @@ Actualizado: 27/12/2026. En producción: `c4aa3dc` (PR 36), con la portada "Pró
 
 La certificación vigente de cada rama se consulta con `npm run verificar:estado`.
 
-## Para publicar
+## Para completar la venta
 
-1. Hecho el 27/12/2026, solo lectura: tablas, columnas, permisos y políticas reales coinciden con el repositorio anterior a `20261227010000`. Única diferencia: faltan dos políticas de negación en `integration_connection_credentials`, que igual está cerrada (RLS activo, sin permisos para `anon` ni `authenticated`).
-2. Autorización de Diego y copia previa. Aplicar en orden `20261227010000`, `020000`, `030000` y `040000`.
-3. Hecho: `TIENDAPRO_PILOT_ALLOWED_EMAILS` está en Vercel.
-4. Integrar el PR 35, que contiene al 33, y correr `npm run verificar:produccion`.
-5. Cobro de prueba de ARS 1.000 con el archivo original de prueba, solo con autorización.
+1. Aplicar `20261227050000` y cargar un archivo original de prueba en el depósito `entregas`.
+2. Enviar un mensaje real por WhatsApp y confirmar que aparece en la bandeja.
+3. Cobro de prueba de ARS 1.000, solo con autorización.
 
 ## Variables nuevas
 

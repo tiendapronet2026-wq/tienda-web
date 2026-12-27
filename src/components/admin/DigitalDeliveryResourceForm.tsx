@@ -23,19 +23,19 @@ export function DigitalDeliveryResourceForm({
         });
       }}
     >
-      <h3 className="font-semibold">Entrega digital (Google Drive)</h3>
+      <h3 className="font-semibold">Entrega digital</h3>
       <p className="mt-1 text-xs text-muted">
-        Solo administración. El ID de carpeta no se muestra en la tienda pública; el comprador accede vía Mis compras.
+        Solo administración. El comprador accede desde Mis compras. Con «archivo:carpeta/nombre.zip» se entrega un archivo del depósito privado «entregas», con un enlace que vence en 5 minutos.
       </p>
       <input type="hidden" name="product_id" value={productId} />
       <div className="mt-4">
-        <label className="mb-1 block text-sm font-medium">ID de carpeta Drive</label>
+        <label className="mb-1 block text-sm font-medium">Archivo privado o ID de carpeta Drive</label>
         <input
           name="external_resource_id"
           defaultValue={defaultResourceId ?? ""}
           required
           className="w-full rounded-xl border border-border px-4 py-3 text-sm"
-          placeholder="Ej. ID de carpeta (no la URL completa)"
+          placeholder="archivo:kit/kit.zip o ID de carpeta"
         />
       </div>
       {message && <p className="mt-3 text-sm text-text-secondary">{message}</p>}
