@@ -101,7 +101,7 @@ export default async function CartPage({
                   Continuar al checkout
                 </ButtonLink>
                 <p className="mt-3 text-center text-xs leading-relaxed text-muted">
-                  Pedido registrado sin cobro online automático. Iniciá sesión si te lo solicita.
+                  Para continuar, iniciá sesión o creá tu cuenta.
                 </p>
               </>
             ) : (

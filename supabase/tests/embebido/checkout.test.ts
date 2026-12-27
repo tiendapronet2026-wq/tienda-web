@@ -134,3 +134,13 @@ it("solo el servidor puede escribir la credencial de una conexión", async () =>
     expect([rol, ok]).toEqual([rol, puede]);
   }
 });
+
+it("el servidor puede leer la conexión de cobro y el público no", async () => {
+  const db = await crearBase();
+  for (const tabla of ["public.integration_connections", "public.integration_connection_credentials"]) {
+    for (const [rol, puede] of [["service_role", true], ["anon", false]] as const) {
+      const [{ ok }] = (await db.query<{ ok: boolean }>("select has_table_privilege($1, $2, 'select') as ok", [rol, tabla])).rows;
+      expect([tabla, rol, ok]).toEqual([tabla, rol, puede]);
+    }
+  }
+});
