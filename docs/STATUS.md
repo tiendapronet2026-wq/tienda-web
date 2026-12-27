@@ -1,6 +1,6 @@
 # Estado de Tienda Pro
 
-Actualizado: 26/12/2026. En producción: commit `296414d` (10/10/2026). **Nada de la etapa 2 está publicado todavía.**
+Actualizado: 26/12/2026. En producción: `a8c25e9` (26/12/2026, PR 34), con la portada "Próximamente" y el entorno 2027. `npm run verificar:produccion`: 11 de 11. Versión anterior para volver atrás: `296414d`. **El resto de la etapa 2 no está publicado.**
 
 | Palabra | Significa |
 |---|---|
@@ -15,13 +15,13 @@ Actualizado: 26/12/2026. En producción: commit `296414d` (10/10/2026). **Nada d
 
 | Componente | Estado | Rama o detalle |
 |---|---|---|
-| Reglas, verificador incremental y recuperación | Adaptado, certificado | `feat/entorno-2027` |
+| Reglas, verificador incremental y recuperación | Adaptado, certificado, publicado | PR 34 |
 | Checkout: pedido atómico, precio en servidor, idempotencia, piloto restringido | Implementado, certificado | PR 33. Migración `20261227010000` sin aplicar |
 | Webhook de Mercado Pago y entrega tras pago acreditado | Existente, corregido y certificado | PR 33. Sin cobro real |
-| Portada "Próximamente" | Implementado, certificado | `feat/portada-crm`. El catálogo se conserva oculto |
-| CRM: clientes, oportunidades, bandeja, pedidos y pagos, archivos, seguimiento, indicadores | Implementado, certificado | `feat/portada-crm`. Migración `20261227020000` sin aplicar |
-| Inventario digital con control de derechos | Implementado, certificado | `feat/oficina-digital`. Migración `20261227030000` sin aplicar |
-| Mente Maestra: oficina, decisiones, reuniones, biblioteca, universidad, conexiones y consumo | Adaptado, certificado | `feat/oficina-digital`. Migración `20261227040000` sin aplicar |
+| Portada "Próximamente" | Implementado, certificado, publicado | PR 34. El catálogo se conserva oculto |
+| CRM: clientes, oportunidades, bandeja, pedidos y pagos, archivos, seguimiento, indicadores | Implementado, certificado | PR 35. Migración `20261227020000` sin aplicar |
+| Inventario digital con control de derechos | Implementado, certificado | PR 35. Migración `20261227030000` sin aplicar |
+| Mente Maestra: oficina, decisiones, reuniones, biblioteca, universidad, conexiones y consumo | Adaptado, certificado | PR 35. Migración `20261227040000` sin aplicar |
 | Servicio externo M&M (`/control/mm`) | Existente | Se conserva |
 | Gestión de correo | Bloqueado | Sin casilla autorizada para Tienda Pro |
 | WhatsApp | Implementado, bloqueado | Meta todavía revisa la cuenta y el número no está verificado |
@@ -37,7 +37,7 @@ La certificación vigente de cada rama se consulta con `npm run verificar:estado
 1. Iniciar sesión en Supabase y comprobar migraciones, permisos y políticas reales. **Nadie lo comprobó todavía.**
 2. Autorización de Diego y copia previa. Aplicar en orden `20261227010000`, `020000`, `030000` y `040000`.
 3. Definir `TIENDAPRO_PILOT_ALLOWED_EMAILS` en Vercel con los usuarios de prueba.
-4. Integrar `feat/oficina-digital`, que contiene a las demás, y correr `npm run verificar:produccion`.
+4. Integrar el PR 35, que contiene al 33, y correr `npm run verificar:produccion`.
 5. Cobro de prueba de ARS 1.000 con el archivo original de prueba, solo con autorización.
 
 ## Variables nuevas
