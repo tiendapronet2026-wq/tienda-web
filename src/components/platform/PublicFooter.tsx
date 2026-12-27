@@ -19,7 +19,10 @@ export function PublicFooter({ branding, abierto = true }: { branding: StoreBran
   if (!abierto) {
     return (
       <footer className="border-t border-border bg-surface py-4 text-center text-xs text-muted">
-        © {new Date().getFullYear()} {branding.brandName}
+        © {new Date().getFullYear()} {branding.brandName} ·{" "}
+        <Link href="/privacidad" className="underline">
+          Privacidad
+        </Link>
       </footer>
     );
   }
@@ -54,7 +57,10 @@ export function PublicFooter({ branding, abierto = true }: { branding: StoreBran
       </div>
       <div className="border-t border-border py-4 text-center text-xs text-muted">
         © {new Date().getFullYear()} {branding.brandName}
-        {branding.platformMode ? " · TiendaPro 3.0" : ""}
+        {branding.platformMode ? " · TiendaPro 3.0" : ""} ·{" "}
+        <Link href="/privacidad" className="underline">
+          Privacidad
+        </Link>
       </div>
     </footer>
   );
