@@ -172,6 +172,7 @@ export async function startPack150MercadoPagoSmokeCheckoutForAdmin(params: {
     const { checkoutUrl } = await ensureMercadoPagoCheckoutForOrder({
       orderId,
       userEmail: params.buyerEmail,
+      buyerUserId: params.buyerUserId,
     });
 
     return {

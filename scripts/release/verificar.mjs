@@ -96,7 +96,7 @@ async function verificar() {
   }
   if (sigue()) {
     const cambiados = (base) => { const r = git("diff", "--name-only", "--no-renames", base, "HEAD"); return r.status === 0 ? r.stdout.split("\n").filter(Boolean) : null; };
-    await Promise.all([["lint", "npm run lint"], ["pruebas", "npm test"], ["compilacion", "npm run build"]].map(([compuerta, cmd]) => {
+    await Promise.all([["base-datos", "npm run test:db"], ["lint", "npm run lint"], ["pruebas", "npm test"], ["compilacion", "npm run build"]].map(([compuerta, cmd]) => {
       const d = completa ? { reutiliza: false, motivo: "corrida completa" } : decidirReutilizacion({ compuerta, historial, cmd, node: process.version, entorno, limpio, ahora: Date.now(), cambiados });
       return d.reutiliza ? anotar(compuerta, { estado: "reutilizada", motivo: d.motivo, origen: d.origen }) : ejecutar(compuerta, cmd, undefined, d.motivo);
     }));

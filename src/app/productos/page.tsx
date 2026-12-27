@@ -23,7 +23,8 @@ export default async function ProductsPage({
     .from("products")
     .select("*, categories(*)")
     .eq("is_active", true)
-    .neq("sku", PILOT_DIGITAL_1000_SKU)
+    // "neq" solo descartaría también los productos sin SKU.
+    .or(`sku.is.null,sku.neq.${PILOT_DIGITAL_1000_SKU}`)
     .order("name");
 
   if (categoria) {

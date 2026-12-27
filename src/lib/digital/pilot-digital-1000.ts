@@ -1,3 +1,4 @@
+import { CheckoutError } from "@/lib/checkout/create-order";
 import type { CartLine } from "@/lib/checkout/place-order";
 import {
   PILOT_DIGITAL_1000_ORDER_MARKER,
@@ -8,6 +9,21 @@ import {
 
 export function isPilotDigital1000Enabled(): boolean {
   return process.env.TIENDAPRO_PILOT_DIGITAL_1000_ENABLED === "1";
+}
+
+/**
+ * Solo compran el piloto las cuentas de TIENDAPRO_PILOT_ALLOWED_EMAILS (separadas por coma) con el email confirmado.
+ * Sin lista, no compra nadie.
+ */
+export function isPilotDigital1000Buyer(
+  user: { email?: string | null; email_confirmed_at?: string | null } | null | undefined,
+): boolean {
+  if (!isPilotDigital1000Enabled() || !user?.email || !user.email_confirmed_at) return false;
+  const allowed = (process.env.TIENDAPRO_PILOT_ALLOWED_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+  return allowed.includes(user.email.toLowerCase());
 }
 
 export function isPilotDigital1000Sku(sku: string | null | undefined): boolean {
@@ -22,29 +38,17 @@ export function cartContainsPilotDigital1000(lines: CartLine[]): boolean {
   return lines.some((line) => isPilotDigital1000Sku(line.products?.sku ?? null));
 }
 
-/** Bloquea checkout con producto piloto si el flag está apagado o el precio no es canónico. */
-export function assertPilotDigital1000CheckoutAllowed(lines: CartLine[]): void {
+/** Producto piloto: cuenta autorizada, sin otros productos, una unidad y precio canónico. */
+export function assertPilotDigital1000CheckoutAllowed(
+  lines: CartLine[],
+  user: Parameters<typeof isPilotDigital1000Buyer>[0],
+): void {
   if (!cartContainsPilotDigital1000(lines)) return;
-
-  if (!isPilotDigital1000Enabled()) {
-    throw new Error("La compra piloto no está habilitada en este entorno.");
-  }
-
-  const pilotLines = lines.filter((line) => isPilotDigital1000Sku(line.products?.sku ?? null));
-  const otherLines = lines.filter((line) => !isPilotDigital1000Sku(line.products?.sku ?? null));
-  if (otherLines.length > 0) {
-    throw new Error("La compra piloto debe realizarse sin otros productos en el carrito.");
-  }
-
-  for (const line of pilotLines) {
-    const unit = Number(line.products?.price);
-    const canonical = PILOT_DIGITAL_1000_PRICE_ARS;
-    if (Math.round(unit * 100) !== Math.round(canonical * 100)) {
-      throw new Error("Precio del producto piloto inválido. Recargá la página.");
-    }
-    if (line.quantity !== 1) {
-      throw new Error("La compra piloto permite una sola unidad.");
-    }
+  const [line] = lines;
+  const canonical =
+    Math.round(Number(line.products?.price) * 100) === Math.round(PILOT_DIGITAL_1000_PRICE_ARS * 100);
+  if (!isPilotDigital1000Buyer(user) || lines.length !== 1 || line.quantity !== 1 || !canonical) {
+    throw new CheckoutError("piloto");
   }
 }
 

@@ -8,13 +8,16 @@ import {
   PILOT_DIGITAL_1000_SKU,
   PILOT_DIGITAL_1000_SLUG,
 } from "@/lib/digital/constants";
-import { isPilotDigital1000Enabled } from "@/lib/digital/pilot-digital-1000";
+import { requireAuth } from "@/lib/auth/session";
+import { isPilotDigital1000Buyer, isPilotDigital1000Enabled } from "@/lib/digital/pilot-digital-1000";
 import { formatPrice } from "@/lib/utils";
 
 export default async function PilotDigital1000Page() {
   if (!isPilotDigital1000Enabled()) {
     notFound();
   }
+  const user = await requireAuth(`/login?redirect=${PILOT_DIGITAL_1000_PATH}`);
+  if (!isPilotDigital1000Buyer(user)) notFound();
 
   const admin = createAdminClient();
   const { data: product } = await admin
@@ -55,7 +58,7 @@ export default async function PilotDigital1000Page() {
           </Link>
         </div>
         <ul className="mt-10 list-disc space-y-2 pl-5 text-sm text-text-secondary">
-          <li>Requiere iniciar sesión para pagar.</li>
+          <li>Solo para cuentas de prueba autorizadas.</li>
           <li>El pago se procesa en Mercado Pago; la entrega ocurre solo tras acreditación.</li>
           <li>Esta URL no aparece en el catálogo público.</li>
         </ul>

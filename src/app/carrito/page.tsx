@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getCartItems } from "@/app/actions/cart";
+import { CHECKOUT_ERROR_MESSAGES } from "@/lib/checkout/create-order";
 import { isCheckoutEnabled } from "@/lib/checkout/flags";
 import { CartQuantityControl } from "@/components/CartQuantityControl";
 import { ProductImage } from "@/components/ProductImage";
@@ -7,7 +8,12 @@ import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatPrice } from "@/lib/utils";
 
-export default async function CartPage() {
+export default async function CartPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const errorMessage = CHECKOUT_ERROR_MESSAGES[(await searchParams).error ?? ""];
   const items = await getCartItems();
   const checkoutEnabled = isCheckoutEnabled();
   const total = items.reduce(
@@ -24,6 +30,12 @@ export default async function CartPage() {
           Revisá tu selección y ajustá cantidades antes de continuar.
         </p>
       </div>
+
+      {errorMessage && (
+        <p role="alert" className="mb-6 rounded-[var(--radius-lg)] border border-border bg-surface-muted p-4 text-sm font-medium">
+          {errorMessage}
+        </p>
+      )}
 
       {!items.length ? (
         <EmptyState

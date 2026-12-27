@@ -14,14 +14,18 @@ export default async function CheckoutPagarPage({
   const { pedido: orderId } = await searchParams;
   if (!orderId) redirect("/carrito");
 
+  // redirect() lanza una excepción: tiene que quedar fuera del try o se tomaría por un error de pago.
+  let destination: string;
   try {
     const { checkoutUrl } = await ensureMercadoPagoCheckoutForOrder({
       orderId,
       userEmail: user.email ?? "comprador@tiendapro.net",
       buyerUserId: user.id,
     });
-    redirect(checkoutUrl);
-  } catch {
-    redirect(`/checkout/pago/error?pedido=${encodeURIComponent(orderId)}`);
+    destination = checkoutUrl;
+  } catch (error) {
+    console.error("checkout_pagar", error instanceof Error ? error.message : "error");
+    destination = `/checkout/pago/error?pedido=${encodeURIComponent(orderId)}`;
   }
+  redirect(destination);
 }
