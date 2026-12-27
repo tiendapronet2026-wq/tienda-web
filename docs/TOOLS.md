@@ -12,7 +12,7 @@ Todo es gratuito. Antes de agregar algo: fuente oficial, licencia, versión, cos
 | gitleaks | 8.30.1 | MIT | Detectar secretos |
 | PGlite | Ver `package.json` | Apache-2.0 | PostgreSQL embebido, solo para pruebas |
 
-Opcionales, no hacen falta para verificar ni publicar: Supabase CLI, Vercel CLI, Docker y PostgreSQL.
+Opcionales, no hacen falta para verificar ni publicar: Vercel CLI (69.10.0, Apache-2.0, instalada con la cuenta propietaria), Supabase CLI, Docker y PostgreSQL.
 
 ## Conectores (`.mcp.json`)
 
@@ -32,4 +32,5 @@ Mercado Pago y Meta no tienen conector para agentes a propósito: mueven dinero 
 | frontend-design | Complemento oficial de Anthropic | Activa si está instalada |
 | impeccable | Complemento de terceros | Opcional, apagada |
 | ui-ux-pro-max | Requiere Python | No instalada |
+| vercel (0.56.0) | Complemento oficial de Vercel, Apache-2.0, sin costo. Envía telemetría de uso, se apaga con `VERCEL_PLUGIN_TELEMETRY=off` | Activa solo en la carpeta de Tienda Pro |
 | ponytail, OmniRoute, Graphify | | No instaladas: sin necesidad actual |
