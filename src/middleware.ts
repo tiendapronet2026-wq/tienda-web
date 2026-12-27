@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
+import { rutaOcultaPorProximamente } from "@/lib/site/modo-publico";
 import { isAuthorizedTiendaProSupabaseUrl } from "@/lib/platform/supabase-project";
 
 /** Tienda real (catálogo Supabase): no redirigir a showroom demo. */
@@ -34,6 +35,10 @@ export async function middleware(request: NextRequest) {
     if (pathname === from || pathname.startsWith(`${from}/`)) {
       return NextResponse.redirect(new URL(to, request.url));
     }
+  }
+
+  if (rutaOcultaPorProximamente(pathname)) {
+    return NextResponse.redirect(new URL("/", request.url));
   }
 
   if (!isLiveStoreEnabled()) {

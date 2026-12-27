@@ -15,7 +15,14 @@ const storeFooterLinks = [
   { href: "/login", label: "Iniciar sesión" },
 ];
 
-export function PublicFooter({ branding }: { branding: StoreBrandingConfig }) {
+export function PublicFooter({ branding, abierto = true }: { branding: StoreBrandingConfig; abierto?: boolean }) {
+  if (!abierto) {
+    return (
+      <footer className="border-t border-border bg-surface py-4 text-center text-xs text-muted">
+        © {new Date().getFullYear()} {branding.brandName}
+      </footer>
+    );
+  }
   const links = branding.platformMode ? platformFooterLinks : storeFooterLinks;
   return (
     <footer className="border-t border-border bg-surface">

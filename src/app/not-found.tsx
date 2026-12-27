@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { sitioPublicoAbierto } from "@/lib/site/modo-publico";
 import { ButtonLink } from "@/components/ui/Button";
 
 export default function NotFound() {
@@ -13,9 +14,11 @@ export default function NotFound() {
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <ButtonLink href="/">Volver al inicio</ButtonLink>
-        <ButtonLink href="/productos" variant="outline">
-          Ver catálogo
-        </ButtonLink>
+        {sitioPublicoAbierto() && (
+          <ButtonLink href="/productos" variant="outline">
+            Ver catálogo
+          </ButtonLink>
+        )}
       </div>
       <Link href="/login" className="mt-6 text-sm text-muted hover:text-brand">
         Ir a iniciar sesión
