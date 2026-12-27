@@ -128,7 +128,7 @@ async function persistConnectionFromComplete(
     const { ciphertext, keyVersion } = encryptCredentialPayload(
       JSON.stringify(complete.credentialPayload),
     );
-    const { error: credErr } = await connect.rpc("store_integration_connection_credential", {
+    const { error: credErr } = await createAdminClient().rpc("store_integration_connection_credential", {
       p_connection_id: connectionId,
       p_ciphertext: ciphertext,
       p_key_version: keyVersion,
