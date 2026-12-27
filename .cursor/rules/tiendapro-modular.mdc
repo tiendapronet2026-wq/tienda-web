@@ -10,7 +10,7 @@ globs:
 alwaysApply: false
 ---
 
-# Modular SaaS (prioridad)
+# Modular SaaS (se conserva, no es prioridad desde el 26/12/2026)
 
 - Plataforma **multicliente** comercializable; **monolito modular**, no microservicios prematuros.
 - **Núcleo** `src/lib/core/`: orgs, usuarios, roles, proyectos, auditoría, contratos/eventos.
@@ -18,4 +18,4 @@ alwaysApply: false
 - **Planes** `src/lib/plans/`: incluidos, add-ons, suspensión sin borrar datos — **sin cobros reales** aún.
 - **Tenant** `src/lib/tenant/`: entitlements + `assertModuleAccess` / `isModuleEnabledForTenant` en servidor.
 - Ocultar pantalla **no** desactiva módulo. Sin SQL remoto Supabase hasta acceso TiendaPro verificado.
-- Detalle: `docs/architecture-modular.md` y sección B de `AGENTS.md`.
+- Detalle: `docs/architecture-modular.md`.

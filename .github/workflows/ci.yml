@@ -1,11 +1,11 @@
 name: CI
 
-# Único workflow de validación: lint + build. Vercel despliega por separado (no lo cancela este concurrency).
+# Respaldo manual: la verificación habitual es local (npm run verificar, ver docs/RELEASE.md).
 on:
-  push:
-    branches: [master]
-  pull_request:
-    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-validate-${{ github.ref }}
@@ -20,11 +20,17 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Dependencias
+        run: npm audit --audit-level=high
+
+      - name: Verificador
+        run: npm run test:release
 
       - name: Lint
         run: npm run lint
@@ -37,5 +43,5 @@ jobs:
         env:
           # Solo compilación en CI; secrets reales viven en Vercel
           NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder
           NEXT_PUBLIC_SITE_URL: https://www.tiendapro.net

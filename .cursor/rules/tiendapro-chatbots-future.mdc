@@ -1,13 +1,10 @@
 ---
-description: Arquitectura futura de chatbots TiendaPro (interpretación, validación, reglas, herramientas, auditoría)
+description: Asistentes y automatización conversacional de Tienda Pro
 alwaysApply: false
 ---
 
-# Chatbots (futuro)
+# Asistentes
 
-Aplicar solo cuando la tarea mencione chatbots, asistentes o automatización conversacional.
-
-- No conectar WhatsApp, Instagram ni APIs externas sin autorización explícita.
-- Separar: interpretación (LLM) → validación → motor de reglas → herramientas autorizadas → auditoría.
-- El LLM no ejecuta operaciones ni decide permisos sobre producción.
-- Detalle en sección **C** de `AGENTS.md`.
+- WhatsApp y Messenger ya están implementados en `src/lib/sales` con respuestas por reglas, apagados por flags. Encenderlos requiere autorización.
+- Capas: interpretación, validación, motor de reglas, herramientas autorizadas, auditoría. El modelo no decide permisos ni ejecuta operaciones.
+- Profesionales y autonomía: `docs/MENTE-MAESTRA-2027.md`.

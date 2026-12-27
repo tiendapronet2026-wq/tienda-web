@@ -4,6 +4,14 @@ Bitácora de cambios sustantivos (ALQUIMIA). Las entradas **verificadas en produ
 
 ---
 
+## 2026-12-26 — Entorno 2027 (rama `feat/entorno-2027`)
+
+- Nueva misión, reglas y estado: `AGENTS.md`, `docs/STATUS.md`, `docs/MENTE-MAESTRA-2027.md`.
+- Verificador local incremental, libro de migraciones y recuperación en otra PC.
+- Dependencias: Next.js 15.5 y cero vulnerabilidades conocidas (antes 19). Sin cambios funcionales ni de base de datos.
+
+---
+
 ## 2026-10-09 — WhatsApp ventas + atribución checkout (rama `feat/tiendapro-whatsapp-mp-launch`)
 
 **Problema:** Prioridad comercial de vender el pack por WhatsApp con el mismo motor que Messenger; cerrar circuito pago → estado `purchased` en conversación.
