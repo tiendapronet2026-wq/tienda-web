@@ -1,14 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSiteUrl } from "@/lib/cart/session";
 import { buildTrackedOfferUrl } from "@/lib/sales/tracking";
-import { sitioPublicoAbierto } from "@/lib/site/modo-publico";
 import { formatPrice } from "@/lib/utils";
 
 export type ProductoOfrecible = {
   id: string;
   name: string;
   priceFormatted: string;
-  /** null mientras la tienda pública está cerrada */
   url: string | null;
 };
 
@@ -58,9 +56,7 @@ export async function cargarCatalogo(
         id: p.id,
         name: p.name,
         priceFormatted: formatPrice(Number(p.price)),
-        url: sitioPublicoAbierto()
-          ? buildTrackedOfferUrl(`${sitio}/productos/${p.slug}`, opts.trackingSrc, opts.trackingToken)
-          : null,
+        url: buildTrackedOfferUrl(`${sitio}/comprar/${p.slug}`, opts.trackingSrc, opts.trackingToken),
       })),
   };
 }
