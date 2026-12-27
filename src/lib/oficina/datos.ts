@@ -1,0 +1,33 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import { loadBridgeTasksForPanel } from "@/lib/bridge/repository";
+import { isTiendaProSupabaseConfigured } from "@/lib/platform/tenant-loader";
+import { leerConexiones } from "./conexiones";
+import { esRol, type Rol } from "./equipo";
+import { revisar, type Foto } from "./revision";
+
+export type Orden = { id: string; titulo: string; detalle: string; estado: string; rol: Rol | null; evidencia: string | null; resultado: string | null; creada: string };
+export type Documento = {
+  id: string; kind: "procedimiento" | "fuente" | "curso" | "decision"; role: string; title: string; summary: string; url: string | null;
+  status: "propuesto" | "aprobado" | "retirado"; evidence: string | null; completed_at: string | null; created_at: string;
+};
+
+/** Lee con la sesión del operador: la base aplica los permisos. */
+export async function cargarOficina() {
+  const conexiones = leerConexiones();
+  if (!isTiendaProSupabaseConfigured()) return { foto: null, conexiones, hallazgos: revisarSinFoto(), ordenes: [] as Orden[], documentos: [] as Documento[] };
+  const db = await createClient();
+  const [foto, tareas, documentos] = await Promise.all([
+    db.rpc("office_snapshot"),
+    loadBridgeTasksForPanel(100).catch(() => []),
+    db.from("office_library").select("id, kind, role, title, summary, url, status, evidence, completed_at, created_at").neq("status", "retirado").order("title"),
+  ]);
+  const f = (foto.error ? null : foto.data) as Foto | null;
+  const ordenes: Orden[] = tareas.flatMap((t) => {
+    const o = (t.resources as { oficina?: { rol?: string; evidencia?: string } } | null)?.oficina;
+    return o ? [{ id: t.id, titulo: t.title, detalle: t.instruction, estado: t.status, rol: esRol(o.rol) ? o.rol : null, evidencia: o.evidencia ?? null, resultado: t.result_report?.summary ?? null, creada: t.created_at }] : [];
+  });
+  return { foto: f, conexiones, hallazgos: f ? revisar(f, conexiones) : revisarSinFoto(), ordenes, documentos: (documentos.data ?? []) as Documento[] };
+}
+
+const revisarSinFoto = () => [] as ReturnType<typeof revisar>;

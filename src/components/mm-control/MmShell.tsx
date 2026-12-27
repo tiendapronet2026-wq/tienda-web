@@ -4,7 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const nav = [
-  { href: "/control/mm", label: "Resumen" },
+  { href: "/control/mm/oficina", label: "Oficina" },
+  { href: "/control/mm/decisiones", label: "Decisiones" },
+  { href: "/control/mm/reuniones", label: "Reuniones" },
+  { href: "/control/mm/biblioteca", label: "Biblioteca" },
+  { href: "/control/mm/conexiones", label: "Conexiones" },
+  { href: "/control/mm", label: "Servicio M&M" },
   { href: "/control/mm/proyectos", label: "Proyectos" },
   { href: "/control/mm/asistentes", label: "Asistentes" },
   { href: "/control/mm/capacidades", label: "Capacidades" },
@@ -25,7 +30,7 @@ export function MmShell({ children }: { children: React.ReactNode }) {
       <div className="border-b border-[#2a2f36] px-4 py-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <p className="text-xs font-medium uppercase tracking-widest text-amber-500/90">M&M</p>
+            <p className="text-xs font-medium uppercase tracking-widest text-amber-500/90">Mente Maestra</p>
             <h1 className="text-lg font-semibold text-[#f3f0e8]">Centro de Control</h1>
           </div>
           <div className="flex flex-wrap gap-2 text-xs">

@@ -26,6 +26,9 @@ export async function upsertDigitalDeliveryResource(formData: FormData) {
     { onConflict: "product_id,provider,label" },
   );
 
+  if (error?.message.includes("derechos_no_acreditados")) {
+    return { error: "Primero acreditá el derecho de venta en Inventario digital." };
+  }
   if (error) {
     return { error: "No se pudo guardar el recurso de entrega." };
   }

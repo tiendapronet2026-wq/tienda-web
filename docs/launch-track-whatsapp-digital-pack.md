@@ -8,7 +8,7 @@
 | Webhook | `GET/POST /api/integrations/meta/whatsapp/webhook` |
 | Bot | Reutiliza `RuleBasedResponder` + `handleIncomingMessengerMessages` |
 | Provider | `WhatsAppCloudProvider` (Graph API Cloud) |
-| Admin | `/admin/ventas-whatsapp` |
+| Admin | `/admin/bandeja` |
 | Flag | `TIENDAPRO_WHATSAPP_SALES_ENABLED=1` |
 | Meta real + número WABA | **Pendiente humano** — no activar sin autorización |
 

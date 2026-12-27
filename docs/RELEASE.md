@@ -16,6 +16,7 @@ Certifica **un commit exacto**, en orden de costo, y se detiene ante el primer f
 | secretos | gitleaks sobre todo el historial de la rama | Nunca |
 | dependencias | Sin vulnerabilidades altas ni críticas | Nunca |
 | instalacion | `npm ci` | Si no cambió `package-lock.json` ni Node |
+| base-datos | Todas las migraciones y sus permisos en una base embebida | Si no cambió `supabase/` |
 | lint, pruebas, compilacion | Las tres en paralelo | Si nada de lo cambiado las afecta |
 
 Una aprobación se reutiliza solo si es la última corrida de esa compuerta, tiene menos de 7 días y coinciden comando, versión de Node y archivos `.env`. Los documentos no invalidan nada; un archivo que el verificador no reconoce invalida todo. **Omitida nunca cuenta como aprobada.** Cada resultado se guarda al terminar en `.release/`, así que una corrida interrumpida retoma desde ahí.
@@ -29,7 +30,7 @@ Una aprobación se reutiliza solo si es la última corrida de esa compuerta, tie
 
 Un falso positivo de secretos se revisa a mano y se anota por huella en `.gitleaksignore`. Nunca se excluye una carpeta entera.
 
-**Lo que no cubre:** las pruebas SQL aisladas (necesitan PostgreSQL), el estado real de la base, los flujos con sesión iniciada y los pagos reales. Un cambio en esas áreas necesita su propia prueba.
+**Lo que no cubre:** el estado real de la base, los flujos con sesión iniciada y los pagos reales. Un cambio en esas áreas necesita su propia prueba.
 
 ## Publicar
 

@@ -23,6 +23,7 @@ export function shouldUseMercadoPagoOrdersCheckout(lines: Parameters<typeof cart
 export async function ensureMercadoPagoCheckoutForOrder(params: {
   orderId: string;
   userEmail: string;
+  buyerUserId: string;
 }): Promise<{ checkoutUrl: string; mpOrderId: string }> {
   const admin = createAdminClient();
   const { data: order, error } = await admin
@@ -40,7 +41,12 @@ export async function ensureMercadoPagoCheckoutForOrder(params: {
     }>();
 
   if (error || !order) throw new Error("Pedido no encontrado.");
-  if (order.status === "paid") throw new Error("Este pedido ya está pagado.");
+  if (order.user_id !== params.buyerUserId) {
+    throw new Error("Pedido no autorizado.");
+  }
+  if (order.status !== "pending" && order.status !== "awaiting_payment") {
+    throw new Error("Este pedido no admite un nuevo pago.");
+  }
 
   const { data: items, error: itemsErr } = await admin
     .from("order_items")
@@ -89,7 +95,7 @@ export async function ensureMercadoPagoCheckoutForOrder(params: {
     backUrls: buildBackUrls(order.id),
   });
 
-  await admin
+  const { error: saveError } = await admin
     .from("orders")
     .update({
       status: "awaiting_payment",
@@ -99,7 +105,9 @@ export async function ensureMercadoPagoCheckoutForOrder(params: {
       mp_status: created.status ?? null,
       mp_status_detail: created.statusDetail ?? null,
     })
-    .eq("id", order.id);
+    .eq("id", order.id)
+    .in("status", ["pending", "awaiting_payment"]);
+  if (saveError) throw new Error("No se pudo registrar el pago iniciado.");
 
   return { checkoutUrl: created.checkoutUrl, mpOrderId: created.id };
 }

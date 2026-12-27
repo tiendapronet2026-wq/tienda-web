@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth/session";
+import { PEDIDO_ESTADO } from "@/lib/crm/reglas";
 import { formatPrice } from "@/lib/utils";
 
 export default async function AdminPedidosPage() {
@@ -21,8 +22,8 @@ export default async function AdminPedidosPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold tracking-tight text-foreground">Pedidos</h1>
-      <p className="mt-2 text-text-secondary">Pedidos web registrados (sin cobro online automático).</p>
+      <h1 className="text-3xl font-bold tracking-tight text-foreground">Pedidos y pagos</h1>
+      <p className="mt-2 text-text-secondary">Pedidos de la tienda con el estado de su pago.</p>
 
       {!orders?.length ? (
         <p className="mt-8 text-sm text-muted">No hay pedidos todavía.</p>
@@ -50,7 +51,7 @@ export default async function AdminPedidosPage() {
                       {new Date(order.created_at).toLocaleString("es-AR")}
                     </td>
                     <td className="px-4 py-3">{name || "—"}</td>
-                    <td className="px-4 py-3 font-medium">{order.status}</td>
+                    <td className="px-4 py-3 font-medium">{PEDIDO_ESTADO[order.status] ?? order.status}</td>
                     <td className="px-4 py-3 font-semibold">{formatPrice(Number(order.total))}</td>
                     <td className="px-4 py-3">
                       <Link href={`/admin/pedidos/${order.id}`} className="text-brand hover:underline">

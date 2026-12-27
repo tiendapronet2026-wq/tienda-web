@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isWhatsAppSalesEnabled } from "@/lib/sales/flags";
+import { isWhatsAppReceptionEnabled, isWhatsAppSalesEnabled } from "@/lib/sales/flags";
 import { handleIncomingMessengerMessages } from "@/lib/sales/messenger-handler";
 import { WhatsAppCloudProvider } from "@/lib/sales/meta/whatsapp-cloud-provider";
 
@@ -29,7 +29,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "invalid_signature" }, { status: 401 });
   }
 
-  if (!isWhatsAppSalesEnabled()) {
+  const responder = isWhatsAppSalesEnabled();
+  if (!responder && !isWhatsAppReceptionEnabled()) {
     return NextResponse.json({ ok: true, skipped: "sales_disabled" });
   }
 
@@ -46,7 +47,7 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminClient();
-  const result = await handleIncomingMessengerMessages(admin, provider, messages);
+  const result = await handleIncomingMessengerMessages(admin, provider, messages, undefined, responder);
 
   return NextResponse.json({ ok: true, ...result, ignored });
 }

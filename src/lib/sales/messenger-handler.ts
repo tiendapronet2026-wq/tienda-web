@@ -24,6 +24,8 @@ export async function handleIncomingMessengerMessages(
   provider: SalesMessagingProvider,
   messages: (MetaIncomingTextMessage | WhatsAppIncomingMessage)[],
   bot = new RuleBasedResponder(),
+  /** false = solo guardar lo recibido en el CRM, sin contestar. */
+  responder = true,
 ): Promise<MessengerHandlerResult> {
   const result: MessengerHandlerResult = {
     processed: 0,
@@ -43,6 +45,7 @@ export async function handleIncomingMessengerMessages(
         admin,
         provider.channel,
         msg.externalUserId,
+        "contactName" in msg ? msg.contactName : undefined,
       );
 
       const inboundKind =
@@ -60,7 +63,7 @@ export async function handleIncomingMessengerMessages(
         continue;
       }
 
-      if (conversation.handoff_requested || conversation.state === "handoff") {
+      if (!responder || conversation.handoff_requested || conversation.state === "handoff") {
         result.skipped += 1;
         continue;
       }

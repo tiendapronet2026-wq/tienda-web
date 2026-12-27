@@ -15,6 +15,10 @@ test("código, dependencias o archivos desconocidos invalidan", () => {
 test("un cambio de SQL no repite compilación, pero uno de pruebas sí repite pruebas", () => {
   assert.equal(afecta("compilacion", "supabase/migrations/x.sql"), false);
   assert.equal(afecta("pruebas", "src/lib/x.test.ts"), true);
+  assert.equal(afecta("base-datos", "supabase/migrations/x.sql"), true);
+  assert.equal(afecta("base-datos", "docs/supabase-20260920000000_tiendapro_baseline.sql.reference"), true);
+  assert.equal(afecta("base-datos", "package-lock.json"), true);
+  assert.equal(afecta("base-datos", "src/app/page.tsx"), false);
 });
 test("un verde viejo no tapa un fallo reciente", () => {
   assert.equal(decidir([], [{ ...ok, estado: "fallida" }, ok]).reutiliza, false);

@@ -9,6 +9,7 @@ import {
   getOrCreateSessionId,
   MAX_CART_QUANTITY,
 } from "@/lib/cart/session";
+import { isPilotDigital1000Buyer, isPilotDigital1000Sku } from "@/lib/digital/pilot-digital-1000";
 
 async function getCartClientReadOnly() {
   const user = await getCurrentUser();
@@ -34,14 +35,18 @@ async function getCartClientForMutation() {
   };
 }
 
-async function validateProductForCart(supabase: ReturnType<typeof createAdminClient>, productId: string) {
-  const { data: product } = await supabase
+async function validateProductForCart(productId: string) {
+  const { data: product } = await createAdminClient()
     .from("products")
-    .select("id, is_active, stock, track_stock")
+    .select("id, is_active, stock, track_stock, sku")
     .eq("id", productId)
     .maybeSingle();
 
   if (!product || !product.is_active) {
+    throw new Error("Producto no disponible.");
+  }
+
+  if (isPilotDigital1000Sku(product.sku) && !isPilotDigital1000Buyer(await getCurrentUser())) {
     throw new Error("Producto no disponible.");
   }
 
@@ -54,7 +59,7 @@ async function validateProductForCart(supabase: ReturnType<typeof createAdminCli
 
 export async function addToCart(productId: string) {
   const { supabase, userId, sessionId } = await getCartClientForMutation();
-  const product = await validateProductForCart(supabase, productId);
+  const product = await validateProductForCart(productId);
 
   const { data: existing } = await (userId
     ? supabase
@@ -154,13 +159,14 @@ export async function getCartCount() {
 }
 
 export async function getCartItems() {
-  const { supabase, userId, sessionId } = await getCartClientReadOnly();
+  const { userId, sessionId } = await getCartClientReadOnly();
 
   if (!userId && !sessionId) {
     return [];
   }
 
-  let query = supabase
+  // Se lee desde el servidor, siempre filtrado por dueño: incluye productos fuera del catálogo público.
+  let query = createAdminClient()
     .from("cart_items")
     .select("*, products(*)")
     .order("created_at", { ascending: false });

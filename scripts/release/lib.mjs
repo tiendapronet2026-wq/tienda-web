@@ -7,7 +7,7 @@ export const MAX_EDAD_MS = 7 * 24 * 60 * 60 * 1000;
 /** Compuertas que se ejecutan siempre: seguridad y estado. Nunca se reutilizan. */
 export const SIEMPRE = ["arbol-limpio", "verificador", "migraciones", "secretos", "dependencias"];
 /** Compuertas que admiten reutilización. */
-export const REUTILIZABLES = ["lint", "pruebas", "compilacion"];
+export const REUTILIZABLES = ["base-datos", "lint", "pruebas", "compilacion"];
 export const OBLIGATORIAS = [...SIEMPRE, "instalacion", ...REUTILIZABLES];
 
 const DOCUMENTAL = /^docs\/|^\.cursor\/|^\.claude\/|^\.github\/|\.(md|mdc)$|^\.(gitignore|gitleaksignore|gitleaks\.toml|vercelignore|mcp\.json)$/;
@@ -16,6 +16,8 @@ const HERRAMIENTAS = /^scripts\/(release|entorno)\//;
 
 /** Archivos que NO pueden cambiar el resultado de cada compuerta. Todo lo demás la invalida (también lo desconocido). */
 const INERTES = {
+  // Depende solo de las migraciones, sus pruebas y las dependencias.
+  "base-datos": [/^(?!supabase\/|docs\/supabase-|package(-lock)?\.json$)/],
   lint: [DOCUMENTAL, SQL, /^public\//, /\.(css|ps1|sh|sql)$/],
   pruebas: [DOCUMENTAL, SQL, HERRAMIENTAS, /^public\//, /^e2e\//, /\.css$/],
   compilacion: [DOCUMENTAL, SQL, HERRAMIENTAS, /^scripts\/[^/]+\.(mjs|sql)$/],

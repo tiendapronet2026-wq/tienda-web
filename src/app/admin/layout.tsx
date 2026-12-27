@@ -4,12 +4,15 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { Badge } from "@/components/ui/Badge";
 
 const links = [
-  { href: "/admin", label: "Dashboard" },
+  { href: "/admin", label: "Inicio" },
+  { href: "/admin/bandeja", label: "Bandeja" },
+  { href: "/admin/clientes", label: "Clientes" },
+  { href: "/admin/pedidos", label: "Pedidos y pagos" },
   { href: "/admin/productos", label: "Productos" },
   { href: "/admin/categorias", label: "Categorías" },
+  { href: "/admin/archivos", label: "Archivos y entregas" },
+  { href: "/admin/inventario", label: "Inventario digital" },
   { href: "/admin/cotizaciones", label: "Cotizaciones" },
-  { href: "/admin/pedidos", label: "Pedidos" },
-  { href: "/admin/clientes", label: "Clientes" },
 ];
 
 const costLinks = [
@@ -21,8 +24,6 @@ const costLinks = [
   { href: "/admin/configuracion/costos", label: "Configuración" },
   { href: "/admin/perfiles-rentabilidad", label: "Perfiles rentabilidad" },
   { href: "/admin/integraciones", label: "Integraciones" },
-  { href: "/admin/ventas-facebook", label: "Ventas Facebook" },
-  { href: "/admin/ventas-whatsapp", label: "Ventas WhatsApp" },
   { href: "/admin/costos/auditoria", label: "Auditoría" },
 ];
 
@@ -70,7 +71,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             Ver tienda
           </Link>
         </aside>
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <header className="border-b border-border bg-surface px-4 py-4 shadow-[var(--shadow-sm)] sm:px-6 lg:hidden">
             <div className="mb-3 flex items-center justify-between">
               <BrandLogo variant="light" href="/admin" />
@@ -78,17 +79,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 Ver tienda
               </Link>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <nav aria-label="Administración" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
               {[...links, ...costLinks].map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="rounded-full border border-border px-3 py-1.5 text-xs font-medium text-text-secondary transition hover:border-brand hover:text-brand"
+                  className="shrink-0 rounded-full border border-border px-4 py-2 text-sm font-medium text-text-secondary transition hover:border-brand hover:text-brand"
                 >
                   {link.label}
                 </Link>
               ))}
-            </div>
+            </nav>
           </header>
           <main className="p-4 sm:p-6 lg:p-8">{children}</main>
         </div>

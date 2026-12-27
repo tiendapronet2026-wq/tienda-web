@@ -19,6 +19,24 @@ export type OrderRow = {
   external_account_id?: string | null;
 };
 
+/** Resultados que no cambian al reintentar. Cualquier otro (falla de base, conexión o entrega) se reprocesa. */
+const FINAL_OUTCOMES = new Set([
+  "paid",
+  "already_paid",
+  "fulfilled",
+  "not_accredited",
+  "missing_external_reference",
+  "internal_order_not_found",
+  "external_reference_mismatch",
+  "seller_mismatch",
+  "amount_mismatch",
+  "currency_mismatch",
+]);
+
+export function isFinalWebhookOutcome(outcome: string | null | undefined): boolean {
+  return FINAL_OUTCOMES.has(outcome ?? "");
+}
+
 export function isMercadoPagoOrderAccredited(order: MercadoPagoOrderSnapshot): boolean {
   return order.status === "processed" && order.statusDetail === "accredited";
 }

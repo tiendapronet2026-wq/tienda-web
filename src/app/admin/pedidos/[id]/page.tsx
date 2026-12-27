@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth/session";
+import { PEDIDO_ESTADO } from "@/lib/crm/reglas";
 import { formatPrice } from "@/lib/utils";
 import { DigitalSmokeApproveButton } from "@/components/admin/DigitalSmokeApproveButton";
 import { DIGITAL_TEST_ORDER_MARKER } from "@/lib/digital/constants";
@@ -49,7 +50,7 @@ export default async function AdminPedidoDetailPage({
       <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-muted">Estado</dt>
-          <dd className="font-semibold">{order.status}</dd>
+          <dd className="font-semibold">{PEDIDO_ESTADO[order.status] ?? order.status}</dd>
         </div>
         <div>
           <dt className="text-muted">Total</dt>

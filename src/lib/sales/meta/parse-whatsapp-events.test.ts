@@ -14,6 +14,7 @@ describe("parseWhatsAppCloudWebhookPayload", () => {
               value: {
                 messaging_product: "whatsapp",
                 metadata: { phone_number_id: "123", display_phone_number: "15550000000" },
+                contacts: [{ wa_id: "5491112345678", profile: { name: "Ana" } }],
                 messages: [
                   {
                     from: "5491112345678",
@@ -34,6 +35,7 @@ describe("parseWhatsAppCloudWebhookPayload", () => {
     expect(result.messages[0].externalUserId).toBe("5491112345678");
     expect(result.messages[0].providerMessageId).toBe("wamid.ABC");
     expect(result.messages[0].text).toMatch(/comprar/i);
+    expect(result.messages[0].contactName).toBe("Ana");
   });
 
   it("ignora estados sin mensajes", () => {

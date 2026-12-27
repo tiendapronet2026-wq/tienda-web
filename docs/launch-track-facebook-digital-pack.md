@@ -6,7 +6,7 @@
 |------|--------|
 | L1 | Foundation + pack seed (`is_active=false` hasta activación admin) + mis-compras + admin Drive |
 | L2 | Checkout digital + `handleApprovedOrder` (RPC + lock) + smoke admin TEST |
-| L3 | Webhook Messenger + `RuleBasedResponder` + conversaciones + admin `/admin/ventas-facebook` |
+| L3 | Webhook Messenger + `RuleBasedResponder` + conversaciones + admin `/admin/bandeja` |
 | L4+ | Meta app real + tokens en Vercel + flag prod — **no iniciado** |
 
 ### L3 (técnico cerrado sin Meta real)

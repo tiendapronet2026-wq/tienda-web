@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getMercadoPagoWebhookSecret } from "@/lib/integrations/mercadopago/webhook-secret";
 import { verifyMercadoPagoWebhookSignature } from "@/lib/integrations/mercadopago/webhook-signature";
-import { syncMercadoPagoOrderAndFulfill } from "@/lib/integrations/mercadopago/order-fulfillment";
+import { isFinalWebhookOutcome, syncMercadoPagoOrderAndFulfill } from "@/lib/integrations/mercadopago/order-fulfillment";
 
 export async function POST(request: Request) {
   const url = new URL(request.url);
@@ -12,7 +12,8 @@ export async function POST(request: Request) {
   const xSignature = request.headers.get("x-signature");
   const xRequestId = request.headers.get("x-request-id");
 
-  if (!xRequestId) {
+  // Sin data.id la firma no cubriría qué pedido se notifica.
+  if (!xRequestId || !dataId) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
 
@@ -39,14 +40,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, ignored: true });
   }
 
-  const mpOrderId =
-    (typeof body.data === "object" && body.data && "id" in (body.data as object)
-      ? String((body.data as { id?: string }).id ?? "")
-      : "") || (dataId ?? "");
-
-  if (!mpOrderId) {
-    return NextResponse.json({ ok: false }, { status: 400 });
-  }
+  // El id firmado es el de la URL. El del cuerpo solo se acepta si es el mismo, para conservar mayúsculas.
+  const bodyId = String((body.data as { id?: unknown } | null | undefined)?.id ?? "");
+  const mpOrderId = bodyId.toLowerCase() === dataId.toLowerCase() ? bodyId : dataId;
 
   const admin = createAdminClient();
   const { error: inboxErr } = await admin.from("mercadopago_webhook_events").insert({
@@ -58,10 +54,18 @@ export async function POST(request: Request) {
   });
 
   if (inboxErr) {
-    if (inboxErr.code === "23505") {
+    if (inboxErr.code !== "23505") {
+      return NextResponse.json({ ok: false }, { status: 500 });
+    }
+    // Un reintento solo se descarta si el aviso anterior terminó bien: si falló, hay que volver a procesarlo.
+    const { data: previous } = await admin
+      .from("mercadopago_webhook_events")
+      .select("outcome")
+      .eq("x_request_id", xRequestId)
+      .maybeSingle<{ outcome: string | null }>();
+    if (previous && isFinalWebhookOutcome(previous.outcome)) {
       return NextResponse.json({ ok: true, duplicate: true });
     }
-    return NextResponse.json({ ok: false }, { status: 500 });
   }
 
   try {
@@ -70,7 +74,9 @@ export async function POST(request: Request) {
       .from("mercadopago_webhook_events")
       .update({ outcome: result.reason, processed_at: new Date().toISOString() })
       .eq("x_request_id", xRequestId);
-    return NextResponse.json({ ok: result.ok, reason: result.reason });
+    // 500 hace que Mercado Pago reintente cuando la falla es nuestra y transitoria.
+    const status = result.ok || isFinalWebhookOutcome(result.reason) ? 200 : 500;
+    return NextResponse.json({ ok: result.ok, reason: result.reason }, { status });
   } catch {
     await admin
       .from("mercadopago_webhook_events")
