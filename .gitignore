@@ -31,3 +31,10 @@ test-results/
 
 # brand source originals (published copies live under public/brand/)
 Imagenes/
+
+# evidencias locales del verificador y caché de TypeScript
+.release/
+*.tsbuildinfo
+
+# configuración personal de Claude Code
+.claude/settings.local.json
