@@ -125,3 +125,12 @@ it("la migración cierra un acceso que antes estaba abierto por los permisos por
   const [fila] = await como<Fila>(previa, "authenticated", ANA, PAGAR, [id, "processed", "accredited", 10]);
   expect(fila.r.reason).toBe("paid");
 }, 60_000);
+
+it("solo el servidor puede escribir la credencial de una conexión", async () => {
+  const db = await crearBase();
+  const firma = "public.store_integration_connection_credential(uuid, text, smallint)";
+  for (const [rol, puede] of [["anon", false], ["authenticated", false], ["service_role", true]] as const) {
+    const [{ ok }] = (await db.query<{ ok: boolean }>("select has_function_privilege($1, $2, 'execute') as ok", [rol, firma])).rows;
+    expect([rol, ok]).toEqual([rol, puede]);
+  }
+});
