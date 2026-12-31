@@ -7,7 +7,6 @@ import { formatPrice } from "@/lib/utils";
 import { DigitalSmokeApproveButton } from "@/components/admin/DigitalSmokeApproveButton";
 import { DIGITAL_TEST_ORDER_MARKER } from "@/lib/digital/constants";
 import { payInTestMode, reconcileOrder } from "@/app/admin/actions/mercadopago-orders";
-import { mercadoPagoTestToken } from "@/lib/integrations/mercadopago/test-mode";
 
 function smokeUiEnabled(): boolean {
   if (process.env.TIENDAPRO_DIGITAL_SMOKE_ENABLED === "1") return true;
@@ -118,8 +117,7 @@ export default async function AdminPedidoDetailPage({
               </button>
             </form>
           )}
-          {mercadoPagoTestToken() &&
-            order.notes?.includes(DIGITAL_TEST_ORDER_MARKER) &&
+          {order.notes?.includes(DIGITAL_TEST_ORDER_MARKER) &&
             (order.status === "pending" || order.status === "awaiting_payment") && (
               <form action={payInTestMode.bind(null, order.id)}>
                 <button type="submit" className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white">

@@ -35,23 +35,24 @@ export async function reconcileOrder(orderId: string): Promise<void> {
 export async function payInTestMode(orderId: string): Promise<void> {
   await requireAdmin();
   const admin = createAdminClient();
-  const token = mercadoPagoTestToken();
   const { data: order } = await admin
     .from("orders")
     .select("id, user_id, notes, status, total, discount, currency, order_items(product_name, unit_price, quantity, line_total)")
     .eq("id", orderId)
     .maybeSingle();
-  if (!token || !order || !["pending", "awaiting_payment"].includes(order.status)) {
+  if (!order || !["pending", "awaiting_payment"].includes(order.status)) {
     redirect(back(orderId, "no se puede probar este pedido"));
   }
   if (!(await isMercadoPagoTestOrder(admin, order))) redirect(back(orderId, "no es un pedido de prueba"));
+  const test = await mercadoPagoTestToken();
+  if (!("token" in test)) redirect(back(orderId, test.error));
 
   const money = (n: number) => Number(n).toFixed(2);
   const page = `${getPublicSiteUrl()}/admin/pedidos/${order.id}`;
   let destination: string;
   try {
     const created = await createMercadoPagoCheckoutOrder({
-      accessToken: token,
+      accessToken: test.token,
       idempotencyKey: `tp-test-${order.id}`,
       externalReference: order.id,
       totalAmount: money(order.total),

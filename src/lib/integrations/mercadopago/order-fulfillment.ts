@@ -76,16 +76,15 @@ async function credentialFor(
   mpOrderId: string,
   admin: SupabaseClient,
 ): Promise<{ accessToken: string; sellerId: string | null; testOrderId: string | null } | null> {
-  const testToken = mercadoPagoTestToken();
-  if (testToken) {
-    const { data: own } = await admin
-      .from("orders")
-      .select("id, user_id, notes")
-      .eq("mp_order_id", mpOrderId)
-      .maybeSingle<{ id: string; user_id: string; notes: string | null }>();
-    if (own && (await isMercadoPagoTestOrder(admin, own))) {
-      return { accessToken: testToken, sellerId: null, testOrderId: own.id };
-    }
+  const { data: own } = await admin
+    .from("orders")
+    .select("id, user_id, notes")
+    .eq("mp_order_id", mpOrderId)
+    .maybeSingle<{ id: string; user_id: string; notes: string | null }>();
+  if (own && (await isMercadoPagoTestOrder(admin, own))) {
+    // Un pedido de prueba nunca se consulta con la credencial de producción.
+    const test = await mercadoPagoTestToken();
+    return "token" in test ? { accessToken: test.token, sellerId: null, testOrderId: own.id } : null;
   }
 
   const connectionId = await getActiveMercadoPagoConnectionId(admin);
