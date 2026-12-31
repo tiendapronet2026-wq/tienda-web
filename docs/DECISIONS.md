@@ -51,3 +51,5 @@ Los once perfiles originales no se encontraron. Diego eligió usar la lista gen�
 ## 2026-12-31: IA sin claves copiadas a mano
 
 La IA corre en un Worker propio (`cloudflare/ia`) con el binding de Workers AI, no con un token de API. El servidor firma cada pedido con una clave derivada de un secreto que ya tiene y el Worker verifica con la clave pública. Cuota gratuita diaria, sin plan pago. Detalle: [IA.md](IA.md).
+
+- La tienda se identifica ante Google con la federación de identidad de Vercel: no existen claves descargables de la cuenta de servicio.

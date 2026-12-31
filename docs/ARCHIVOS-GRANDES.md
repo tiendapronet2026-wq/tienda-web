@@ -11,13 +11,20 @@ queda en Google Drive y la tienda lo entrega sin copiarlo y sin publicar su enla
 3. Quien compró recibe un enlace de la tienda, cifrado, que vence en una hora. Admite reanudar.
 4. Si el archivo cambió desde que se vinculó, no se entrega hasta volver a vincularlo.
 
-## Conectar Drive (una sola vez, sin costo ni facturación)
+## Conectar Drive (una sola vez, sin costo, sin claves que copiar)
 
-1. En https://console.cloud.google.com crear un proyecto y habilitar **Google Drive API**.
-2. IAM y administración → Cuentas de servicio → crear una (sin roles) → Claves → agregar clave JSON.
-3. En Vercel, proyecto `tienda-web`, crear la variable secreta `GOOGLE_DRIVE_CREDENTIAL` (Production)
-   con el contenido del JSON y volver a desplegar. No subir ese archivo a Git ni mandarlo por chat.
-4. En Drive, compartir la carpeta de productos con el correo de la cuenta de servicio como **Lector**.
+Requisito de Google: la cuenta de Tienda Pro debe tener activa la verificación en 2 pasos.
+
+1. Proyecto en Google Cloud (sin facturación) con las API **Drive**, **IAM Credentials** y **Security Token Service**.
+2. Cuenta de servicio sin roles y sin claves.
+3. IAM → Federación de identidades para cargas de trabajo: grupo y proveedor OIDC con emisor
+   `https://oidc.vercel.com/tiendapronet2026-wqs-projects`, público permitido
+   `https://vercel.com/tiendapronet2026-wqs-projects`, atributo `google.subject = assertion.sub` y condición
+   `assertion.sub == "owner:tiendapronet2026-wqs-projects:project:tienda-web:environment:production"`.
+4. Dar a esa identidad el rol **Creador de tokens de cuentas de servicio** solo sobre la cuenta de servicio.
+5. En Vercel (Production): `GCP_SERVICE_ACCOUNT` (el correo de la cuenta) y `GCP_WORKLOAD_PROVIDER`
+   (`projects/NÚMERO/locations/global/workloadIdentityPools/GRUPO/providers/PROVEEDOR`). Volver a desplegar.
+6. En Drive, compartir la carpeta de productos con la cuenta de servicio como **Lector**.
 
 ## Archivos que tardan más de 5 minutos en bajar
 
