@@ -11,7 +11,7 @@ const sql = (file: string) => readFileSync(path.join(ROOT, file), "utf8");
 const STUBS = `
   create schema storage;
   create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid);
+  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid, metadata jsonb);
   create function storage.foldername(name text) returns text[] language sql immutable as $$ select string_to_array(name, '/') $$;
   create function auth.role() returns text language sql stable as $$ select current_setting('request.jwt.claim.role', true) $$;
   create function auth.jwt() returns jsonb language sql stable as $$ select '{}'::jsonb $$;

@@ -47,3 +47,20 @@ describe("jornadas de los profesionales", () => {
     expect((await como(db, "authenticated", DUENO, "select id from public.office_work")).length).toBeGreaterThan(0);
   });
 });
+
+describe("integridad de los archivos", () => {
+  it("comprueba lo que está en el depósito y declara lo que no puede abrir", async () => {
+    const id = (await filas<{ id: string }>("insert into public.products (name, slug, price, fulfillment_type) values ('Archivo propio', 'archivo-propio', 100, 'digital') returning id"))[0].id;
+    await db.query("insert into public.digital_inventory (sku, title, product_id, rights_status, rights_evidence, size_bytes) values ('INT-1', 'Archivo', $1, 'propio', 'Material propio de prueba', 10)", [id]);
+    await db.query("insert into public.digital_delivery_resources (product_id, provider, external_resource_id) values ($1, 'supabase_storage', 'propio.zip')", [id]);
+    await db.query("insert into storage.objects (bucket_id, name, metadata) values ('entregas', 'propio.zip', '{\"size\":10}')");
+    await correr();
+    const de = async (p: string) => (await filas<{ status: string }>("select status from public.office_work where kind = 'integridad' and product_id = $1 order by created_at desc limit 1", [p]))[0].status;
+    expect(await de(id)).toBe("hecho");
+    const drive = (await filas<{ id: string }>("insert into public.products (name, slug, price, fulfillment_type) values ('En Drive', 'en-drive', 100, 'digital') returning id"))[0].id;
+    await db.query("insert into public.digital_inventory (sku, title, product_id, rights_status, rights_evidence) values ('INT-2', 'Drive', $1, 'propio', 'Material propio de prueba')", [drive]);
+    await db.query("insert into public.digital_delivery_resources (product_id, external_resource_id) values ($1, 'abc')", [drive]);
+    await correr();
+    expect(await de(drive)).toBe("sin_herramienta");
+  });
+});
