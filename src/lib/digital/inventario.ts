@@ -2,7 +2,7 @@ export const DERECHOS = { pendiente: "Pendiente", acreditado: "Acreditado", prop
 export type Derechos = keyof typeof DERECHOS;
 export const COLECCIONES = {
   original: "Bóveda de originales", comercial: "Biblioteca comercial", institucional: "Recursos institucionales",
-  documentacion: "Documentación", respaldo: "Copias de seguridad",
+  documentacion: "Documentación", formacion: "Formación interna", respaldo: "Copias de seguridad",
 } as const;
 export const RESPALDOS = { sin_copia: "Sin copia", con_copia: "Con copia", copia_verificada: "Copia verificada" } as const;
 
@@ -44,6 +44,12 @@ export function estados(m: { location: string | null; source_url: string | null;
     autorizado: sePuedeVender(m.rights_status),
   };
   return (Object.keys(ESTADOS) as Estado[]).filter((e) => tiene[e]);
+}
+
+/** Qué puede ver hoy un comprador de este material. */
+export function publicacion(ficha: { is_active: boolean; catalog_visible: boolean | null } | null): string {
+  if (!ficha) return "Sin ficha";
+  return ficha.is_active && ficha.catalog_visible !== false ? "Publicado en la tienda" : "Ficha sin publicar";
 }
 
 export const ACCESOS: Record<string, string> = { accesible: "Se puede abrir", no_accesible: "No se pudo abrir", sin_revisar: "Sin revisar" };

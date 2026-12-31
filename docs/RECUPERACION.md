@@ -24,7 +24,7 @@ Es compatible con el menú **Proyectos Guía**: alcanza con apuntar su entrada a
 | Qué | Dónde | Si se pierde la PC |
 |---|---|---|
 | Código, reglas y documentación | GitHub | Se recupera clonando |
-| Base de datos y usuarios | Supabase | Intacta. Comprobar que haya copias: el plan gratuito no las incluye |
+| Base de datos y usuarios | Supabase, con copia diaria en el Drive de Tienda Pro | Intacta |
 | Claves de producción | Vercel | Intactas |
 | Claves locales | `.env.local` | Se vuelven a copiar desde su origen |
 | Contenido de los packs | Google Drive | Intacto |
@@ -32,3 +32,27 @@ Es compatible con el menú **Proyectos Guía**: alcanza con apuntar su entrada a
 | Ramas sin subir | Solo en esa PC | **Se pierden: subirlas al terminar cada jornada** |
 
 Antes de abandonar una PC: `git status`, `git stash list` y `git log --branches --not --remotes --oneline`. Los tres deben salir vacíos.
+
+## Copia diaria de la base y los archivos
+
+Un script de Google (`scripts/respaldo/apps-script.gs`) pide cada día `/api/respaldo` y guarda en la carpeta
+«Respaldos Tienda Pro (automático)» del Drive de Tienda Pro la base comprimida y los archivos del depósito.
+No depende de ninguna computadora, no borra copias viejas y Google avisa por correo si falla.
+
+Para instalarlo: en script.google.com con la cuenta de Tienda Pro, pegar el script y `appsscript.json`,
+ejecutar `configurar` y registrar la huella que muestra:
+`insert into respaldo_acceso (token_sha256) values ('<huella>');`
+Para anular una clave, completar `revocado_at`.
+
+## Recuperar la base
+
+1. Proyecto Supabase nuevo (o el mismo) con las migraciones aplicadas.
+2. Descomprimir la copia elegida y, en el editor SQL:
+   `select public.respaldo_restaurar($respaldo$<contenido del archivo>$respaldo$::jsonb, 'RESTAURAR');`
+   Reemplaza el contenido de las tablas incluidas.
+3. Volver a subir los archivos a sus depósitos (el nombre de cada copia es `depósito__ruta__bytes`).
+
+Límites: la copia no incluye contraseñas (cada usuario la restablece; las cuentas se crean de nuevo con el
+mismo identificador), ni las conexiones con terceros (se vuelven a vincular). La restauración se probó en la
+base de pruebas, no sobre un proyecto Supabase nuevo. `select * from respaldo_comprobar();` compara los datos
+reales contra su propia copia: toda la columna `distintas` debe dar 0.

@@ -5,7 +5,7 @@ import { Campo, campo, Panel, Vacio } from "@/components/crm/piezas";
 import { Badge } from "@/components/ui/Badge";
 import { requireAdmin } from "@/lib/auth/session";
 import { SUPABASE_ARCHIVOS_BYTES, usoDeposito } from "@/lib/digital/capacidad";
-import { ACCESOS, COLECCIONES, DERECHOS, ESTADOS, estados, posiblesDuplicados, RESPALDOS, sePuedeVender, tamano, type Derechos, type Estado } from "@/lib/digital/inventario";
+import { ACCESOS, COLECCIONES, DERECHOS, ESTADOS, estados, posiblesDuplicados, publicacion, RESPALDOS, sePuedeVender, tamano, type Derechos, type Estado } from "@/lib/digital/inventario";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,14 +14,15 @@ type Material = {
   rights_status: Derechos; rights_evidence: string | null; price_ars: number | null; notes: string | null; product_id: string | null;
   collection: keyof typeof COLECCIONES; location: string | null; format: string | null; size_bytes: number | null; sha256: string | null;
   version: string | null; file_date: string | null; provenance: string | null; backup_status: keyof typeof RESPALDOS;
+  products: { is_active: boolean; catalog_visible: boolean | null } | null;
 };
 
 export default async function InventarioPage({ searchParams }: { searchParams: Promise<{ categoria?: string; derechos?: string; coleccion?: string }> }) {
   await requireAdmin();
   const { categoria, derechos, coleccion } = await searchParams;
   const { data, error } = await (await createClient()).from("digital_inventory")
-    .select("id, sku, title, category, pack_skus, source_url, access_status, rights_status, rights_evidence, price_ars, notes, product_id, collection, location, format, size_bytes, sha256, version, file_date, provenance, backup_status").order("sku").limit(1000);
-  const todos = (data ?? []) as Material[];
+    .select("id, sku, title, category, pack_skus, source_url, access_status, rights_status, rights_evidence, price_ars, notes, product_id, collection, location, format, size_bytes, sha256, version, file_date, provenance, backup_status, products(is_active, catalog_visible)").order("sku").limit(1000);
+  const todos = (data ?? []) as unknown as Material[];
   const categorias = [...new Set(todos.map((m) => m.category))].sort((a, b) => a.localeCompare(b, "es"));
   const lista = todos.filter((m) => (!categoria || m.category === categoria) && (!derechos || m.rights_status === derechos) && (!coleccion || m.collection === coleccion));
   const repetidos = posiblesDuplicados(todos);
@@ -33,6 +34,7 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
     const l = lugares.get(m.location ?? "Sin ubicación") ?? { n: 0, bytes: 0 };
     lugares.set(m.location ?? "Sin ubicación", { n: l.n + 1, bytes: l.bytes + Number(m.size_bytes ?? 0) });
   }
+  const { data: copia } = await (await createClient()).from("respaldo_registro").select("creado_at, filas, archivos").order("creado_at", { ascending: false }).limit(1).maybeSingle();
   const admin = createAdminClient();
   const depositos = await Promise.all(["entregas", "product-images", "quote-attachments"].map((d) => usoDeposito(admin, d)));
   const usado = depositos.every(Boolean) ? depositos.reduce((t, d) => t + d!.bytes, 0) : null;
@@ -58,6 +60,10 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
               <p>
                 <strong>Supabase (archivos):</strong>{" "}
                 {usado == null ? "no se pudo medir." : `${tamano(usado)} usados de ${tamano(SUPABASE_ARCHIVOS_BYTES)}, quedan ${tamano(SUPABASE_ARCHIVOS_BYTES - usado)}.`}
+              </p>
+              <p>
+                <strong>Última copia externa de la base:</strong>{" "}
+                {copia ? `${new Date(copia.creado_at).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })}, ${copia.filas} filas.` : "todavía no hay ninguna."}
               </p>
               <p>
                 <strong>Google Drive:</strong> la tienda no tiene acceso para medirlo.{" "}
@@ -96,7 +102,7 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
                       <Badge tone={sePuedeVender(m.rights_status) ? "available" : m.rights_status === "rechazado" ? "soldout" : "neutral"}>{DERECHOS[m.rights_status]}</Badge>{" "}
                       {repetidos.has(m.sku) && <Badge tone="neutral">Posible duplicado</Badge>}
                       <span className="mt-1 block text-sm text-muted">{m.category}. {m.price_ars ? Number(m.price_ars).toLocaleString("es-AR", { style: "currency", currency: "ARS" }) : "Sin precio"}. {m.sku}</span>
-                      <span className="block text-sm text-muted">{estados(m).map((e) => ESTADOS[e]).join(", ")}.</span>
+                      <span className="block text-sm text-muted">{estados(m).map((e) => ESTADOS[e]).join(", ")}. {publicacion(m.products)}.</span>
                       <span className="block text-sm text-muted">{COLECCIONES[m.collection]}. {RESPALDOS[m.backup_status]}. {[m.format, tamano(m.size_bytes), m.file_date].filter(Boolean).join(", ")}</span>
                     </summary>
                     <div className="mt-4 space-y-4 border-t border-border pt-4">
