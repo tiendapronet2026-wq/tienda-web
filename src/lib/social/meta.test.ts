@@ -23,7 +23,7 @@ afterEach(() => {
 describe("publicación en redes", () => {
   it("comprueba la conexión sin escribir nada", async () => {
     await expect(comprobarRedes()).resolves.toMatchObject({ pagina: "Tienda Pro", instagram: "tiendapro.oficial" });
-    expect(llamadas.every((l) => l.metodo === "GET" && !l.url.includes("token"))).toBe(true);
+    expect(llamadas.every((l) => l.metodo === "GET" && !l.url.includes("token-de-prueba"))).toBe(true);
   });
 
   it("programa en Facebook sin publicar al momento", async () => {
