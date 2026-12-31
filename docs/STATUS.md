@@ -69,7 +69,7 @@ La certificación vigente de cada rama se consulta con `npm run verificar:estado
 
 - Devolución total: marca el pedido como devuelto y retira el acceso digital. Cada pago y devolución queda en `payments` (migración `20261231800000`, aplicar antes de publicar).
 - En el pedido: "Conciliar con Mercado Pago" vuelve a consultar el estado.
-- Modo de prueba: un pedido `[DIGITAL_TEST]` de un administrador ofrece "Pagar en modo de prueba". La credencial de prueba la pide el servidor con los datos de la aplicación (o `MERCADOPAGO_TEST_ACCESS_TOKEN`). No usa el interruptor público.
+- Modo de prueba: un pedido `[DIGITAL_TEST]` de un administrador ofrece "Pagar en modo de prueba". No usa el interruptor público. Probado el 31/12: Mercado Pago rechaza las credenciales TEST en la API de órdenes; hace falta un vendedor y un comprador de prueba, y cargar la credencial de producción del vendedor de prueba en `MERCADOPAGO_TEST_ACCESS_TOKEN`.
 - Contracargos: la API de órdenes no informa un estado propio; se revisan en el panel de Mercado Pago.
 
 ## Para completar la venta

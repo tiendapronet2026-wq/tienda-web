@@ -44,15 +44,15 @@ export async function payInTestMode(orderId: string): Promise<void> {
     redirect(back(orderId, "no se puede probar este pedido"));
   }
   if (!(await isMercadoPagoTestOrder(admin, order))) redirect(back(orderId, "no es un pedido de prueba"));
-  const test = await mercadoPagoTestToken();
-  if (!("token" in test)) redirect(back(orderId, test.error));
+  const token = mercadoPagoTestToken();
+  if (!token) redirect(back(orderId, "falta la credencial del vendedor de prueba"));
 
   const money = (n: number) => Number(n).toFixed(2);
   const page = `${getPublicSiteUrl()}/admin/pedidos/${order.id}`;
   let destination: string;
   try {
     const created = await createMercadoPagoCheckoutOrder({
-      accessToken: test.token,
+      accessToken: token,
       idempotencyKey: `tp-test-${order.id}`,
       externalReference: order.id,
       totalAmount: money(order.total),
