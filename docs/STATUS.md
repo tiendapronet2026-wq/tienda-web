@@ -15,7 +15,7 @@ Actualizado: 31/12/2026. En producción: la etapa 2 completa (PR 35, `98b0256`),
 
 | Componente | Estado | Rama o detalle |
 |---|---|---|
-| Patrimonio digital (colección, ubicación, huella, respaldo e historial en `/admin/inventario`) | Implementado, certificado y publicado | PR 47; migración `20261231200000` aplicada en producción |
+| Patrimonio digital (colección, ubicación, huella, respaldo, historial, estados por archivo y capacidad en `/admin/inventario`) | Implementado, certificado y publicado | PR 47 y siguiente; migración `20261231200000` aplicada en producción. Drive no se puede medir desde la tienda |
 | Jornadas automáticas de los profesionales: once tareas por producto, cada diez minutos en la base | Implementado, certificado | PR 49; migración `20261231300000` aplicada en producción. Nombres y perfiles pendientes de Diego |
 | Reglas, verificador incremental y recuperación | Adaptado, certificado, publicado | PR 34 |
 | Checkout: pedido atómico, precio en servidor, idempotencia, piloto restringido | Implementado, certificado | PR 35. Publicado |

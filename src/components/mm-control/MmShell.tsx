@@ -30,7 +30,7 @@ export function MmShell({ children }: { children: React.ReactNode }) {
       <div className="border-b border-[#2a2f36] px-4 py-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <p className="text-xs font-medium uppercase tracking-widest text-amber-500/90">Dirección General de Tienda Pro</p>
+            <p className="text-xs font-medium uppercase tracking-widest text-amber-500/90">FARO · Dirección General de Tienda Pro</p>
             <h1 className="text-lg font-semibold text-[#f3f0e8]">Centro de Control</h1>
           </div>
           <div className="flex flex-wrap gap-2 text-xs">

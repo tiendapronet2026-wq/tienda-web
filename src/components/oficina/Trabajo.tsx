@@ -39,14 +39,45 @@ export function ListaTrabajo({ trabajo, conProducto = false }: { trabajo: Trabaj
   );
 }
 
+/** Piezas armadas al momento con la ficha y la identidad de la tienda. No se guardan ni se publican solas. */
+function EstudioCreativo({ productId, habilitado }: { productId: string; habilitado: boolean }) {
+  return (
+    <section>
+      <h2 className="text-base font-semibold">Estudio Creativo</h2>
+      {habilitado ? (
+        <ul className="mt-2 flex flex-wrap gap-4">
+          {([["publicacion", "Publicación", 540, 540], ["historia", "Historia", 540, 960]] as const).map(([formato, nombre, ancho, alto]) => (
+            <li key={formato} className="w-40 text-sm">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/admin/productos/${productId}/pieza?formato=${formato}`} alt={`Borrador de ${nombre.toLowerCase()}`} width={ancho} height={alto} loading="lazy" className="h-auto w-full rounded-md border border-current/15" />
+              <a href={`/admin/productos/${productId}/pieza?formato=${formato}`} download={`${formato}.png`} className="inline-flex min-h-11 items-center font-semibold underline">Descargar {nombre.toLowerCase()}</a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-1 text-sm">Sin derecho de venta acreditado no se preparan piezas de promoción.</p>
+      )}
+    </section>
+  );
+}
+
 /** Para la ficha del producto: lo último que hizo el equipo sobre él. */
 export async function EquipoProducto({ productId }: { productId: string }) {
-  const { data, error } = await (await createClient())
+  const db = await createClient();
+  const { data: licencias } = await db.from("digital_inventory").select("rights_status").eq("product_id", productId);
+  const { data: producto } = await db.from("products").select("fulfillment_type").eq("id", productId).maybeSingle();
+  const puedePromocionar = producto?.fulfillment_type !== "digital" || (licencias ?? []).some((l) => ["acreditado", "propio"].includes(l.rights_status));
+  const { data, error } = await db
     .from("office_work").select(COLUMNAS_TRABAJO).eq("product_id", productId).order("created_at", { ascending: false }).limit(50);
   if (error) return <p className="text-sm">No se pudo leer el trabajo del equipo.</p>;
   const ultimas = new Map<string, Trabajo>();
   for (const t of (data ?? []) as unknown as Trabajo[]) if (!ultimas.has(t.kind)) ultimas.set(t.kind, t);
-  return ultimas.size
-    ? <ListaTrabajo trabajo={[...ultimas.values()]} />
-    : <p className="text-sm">El equipo toma los productos nuevos en menos de diez minutos.</p>;
+  return (
+    <div className="space-y-6">
+      <EstudioCreativo productId={productId} habilitado={puedePromocionar} />
+      {ultimas.size
+        ? <ListaTrabajo trabajo={[...ultimas.values()]} />
+        : <p className="text-sm">El equipo toma los productos nuevos en menos de diez minutos.</p>}
+    </div>
+  );
 }

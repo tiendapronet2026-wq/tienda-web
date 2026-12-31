@@ -2,6 +2,10 @@
 
 Una entrada por decisión, la más nueva arriba. No se borran: si una cambia, se agrega otra que la reemplaza.
 
+## 2026-12-31, continuación
+
+- **FARO (Diego)** es el nombre comercial de la Dirección General. Los identificadores técnicos no cambian.
+
 ## 2026-12-31
 
 - **Orden maestra (Diego).** Empresa comercial digital independiente, con productos digitales y físicos. Prioridad: módulo de productos y patrimonio digital. El cerebro se llama temporalmente "Dirección General de Tienda Pro".

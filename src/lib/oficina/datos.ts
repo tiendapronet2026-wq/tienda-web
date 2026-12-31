@@ -52,6 +52,6 @@ export async function cargarTrabajo(): Promise<Trabajo[]> {
 export async function cargarInforme(): Promise<FilaInforme[]> {
   if (!isTiendaProSupabaseConfigured()) return [];
   const desde = new Date(Date.now() - 30 * 86_400_000).toISOString();
-  const { data } = await (await createClient()).from("office_work").select("role, status, finished_at").gte("created_at", desde).limit(1000);
+  const { data } = await (await createClient()).from("office_work").select("role, status, finished_at, product_id, kind, created_at").gte("created_at", desde).limit(1000);
   return informe((data ?? []) as TrabajoBreve[], new Date());
 }
