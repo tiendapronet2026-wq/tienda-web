@@ -104,7 +104,7 @@ export default async function OficinaPage() {
         </Seccion>
       )}
 
-      <Seccion titulo="Profesionales" bajada="Tocá uno para ver qué encontró, qué puede hacer y dejarle un pedido. Los nombres propios los elegís vos.">
+      <Seccion titulo="Profesionales" bajada="Tocá uno para ver qué encontró, qué puede hacer y dejarle un pedido.">
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {ROLES.map((rol) => {
             const p = EQUIPO[rol];
