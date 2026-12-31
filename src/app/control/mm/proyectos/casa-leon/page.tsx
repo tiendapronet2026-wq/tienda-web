@@ -32,7 +32,7 @@ export default async function CasaLeonProjectPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/control/mm/proyectos" className="text-sm text-warning hover:underline">← Proyectos</Link>
+        <Link href="/control/mm/proyectos" className="text-sm text-brand hover:underline">← Proyectos</Link>
         <h2 className="mt-2 text-2xl font-semibold">Casa León</h2>
         <CasaLeonProjectHeader
           projectStatus={status}

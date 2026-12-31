@@ -45,7 +45,7 @@ export default async function OficinaPage() {
       {foto && (
         <Seccion titulo="Para resolver" bajada="Cada punto sale de un dato comprobado. Al crear una orden, pasa a tu mesa de decisiones.">
           {esperan > 0 && (
-            <Link href="/control/mm/decisiones" className="mb-4 inline-flex min-h-11 items-center font-semibold text-warning hover:underline">
+            <Link href="/control/mm/decisiones" className="mb-4 inline-flex min-h-11 items-center font-semibold text-brand hover:underline">
               {esperan === 1 ? "1 orden espera tu decisión" : `${esperan} órdenes esperan tu decisión`}
             </Link>
           )}

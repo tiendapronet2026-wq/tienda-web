@@ -162,7 +162,7 @@ export function CasaLeonDiagnosticsPanel({ initial }: { initial: Diagnostics | n
           type="button"
           disabled={!!busy}
           onClick={() => runTool("system_health")}
-          className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning hover:bg-surface-muted disabled:opacity-50"
+          className="rounded-md bg-warning-soft px-3 py-2 text-sm text-foreground hover:bg-surface-muted disabled:opacity-50"
         >
           Ejecutar system.health
         </button>
@@ -170,7 +170,7 @@ export function CasaLeonDiagnosticsPanel({ initial }: { initial: Diagnostics | n
           type="button"
           disabled={!!busy}
           onClick={() => runTool("operations_summary")}
-          className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning hover:bg-surface-muted disabled:opacity-50"
+          className="rounded-md bg-warning-soft px-3 py-2 text-sm text-foreground hover:bg-surface-muted disabled:opacity-50"
         >
           Ejecutar operations.summary
         </button>
@@ -178,7 +178,7 @@ export function CasaLeonDiagnosticsPanel({ initial }: { initial: Diagnostics | n
           type="button"
           disabled={!!busy}
           onClick={() => runTool("tables_status")}
-          className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning hover:bg-surface-muted disabled:opacity-50"
+          className="rounded-md bg-warning-soft px-3 py-2 text-sm text-foreground hover:bg-surface-muted disabled:opacity-50"
         >
           Ejecutar tables.status
         </button>

@@ -15,7 +15,7 @@ export default async function CasaLeonDiagnosticoPage() {
 
   return (
     <div className="space-y-4">
-      <Link href="/control/mm/proyectos/casa-leon" className="text-sm text-warning hover:underline">
+      <Link href="/control/mm/proyectos/casa-leon" className="text-sm text-brand hover:underline">
         ← Casa León
       </Link>
       <h2 className="text-xl font-semibold">Diagnóstico técnico</h2>

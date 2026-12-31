@@ -11,7 +11,7 @@ export default function CasaLeonIntelligencePage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/control/mm/proyectos/casa-leon" className="text-sm text-warning hover:underline">
+        <Link href="/control/mm/proyectos/casa-leon" className="text-sm text-brand hover:underline">
           ← Casa León
         </Link>
         <h2 className="mt-2 text-2xl font-semibold">Inteligencia operativa</h2>

@@ -45,7 +45,7 @@ export default async function MmHomePage() {
       </section>
 
       {!configured || !data ? (
-        <p className="rounded-lg border border-warning/30 bg-warning-soft p-4 text-sm text-warning">
+        <p className="rounded-lg border border-warning/30 bg-warning-soft p-4 text-sm text-foreground">
           Puente server-side M&M pendiente de configuración en Vercel (
           <code className="text-xs">MM_TIENDAPRO_CONTROL_BRIDGE_SECRET</code>). La UI está lista; los datos
           aparecerán cuando el secreto coincida con el Worker.
@@ -86,7 +86,7 @@ export default async function MmHomePage() {
                   )}
                   <Link
                     href={`/control/mm/proyectos/${p.slug === "casa_leon" ? "casa-leon" : p.slug}`}
-                    className="mt-4 inline-block text-sm font-medium text-warning hover:text-brand"
+                    className="mt-4 inline-block text-sm font-medium text-brand hover:text-brand"
                   >
                     Abrir proyecto →
                   </Link>
@@ -105,7 +105,7 @@ export default async function MmHomePage() {
                     className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-4 py-3 text-sm"
                   >
                     <span>{a.message}</span>
-                    <Link href={a.action} className="text-warning hover:underline">Revisar</Link>
+                    <Link href={a.action} className="text-brand hover:underline">Revisar</Link>
                   </li>
                 ))}
               </ul>

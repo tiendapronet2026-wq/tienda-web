@@ -21,7 +21,7 @@ export function Vacio({ children }: { children: ReactNode }) {
 
 export function SinDatos() {
   return (
-    <p className="rounded-lg border border-warning/30 bg-warning-soft p-4 text-sm text-warning">
+    <p className="rounded-lg border border-warning/30 bg-warning-soft p-4 text-sm text-foreground">
       No se pudieron leer los datos de la tienda, así que el equipo no informa nada. Falta aplicar la actualización de la base o tu cuenta no tiene permiso.
     </p>
   );
