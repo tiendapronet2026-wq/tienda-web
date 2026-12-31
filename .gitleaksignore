@@ -16,3 +16,5 @@ e1e705ad0791eedda0893726a73f1e9404778d1e:.github/workflows/ci.yml:generic-api-ke
 8de259fea7bd4dc988ed7746619ffb54bd6740d5:src/lib/bridge/github-delivery.test.ts:github-app-token:21
 # Revisado el 31/12/2026: el mismo relleno del CI (termina en ".placeholder") en otro commit.
 12f267c6fd15066d0cc84d75209b51f0b91bd9ca:.github/workflows/ci.yml:generic-api-key:40
+# Clave publicable de Supabase (la que recibe el navegador): no es un secreto.
+d879f5fea8e85a69d717dbd52ef62c2e9b0a70c7:workers/ia/wrangler.jsonc:generic-api-key:9
