@@ -38,7 +38,7 @@ export async function payInTestMode(orderId: string): Promise<void> {
   const token = mercadoPagoTestToken();
   const { data: order } = await admin
     .from("orders")
-    .select("id, user_id, notes, status, total, currency, order_items(product_name, unit_price, quantity, line_total)")
+    .select("id, user_id, notes, status, total, discount, currency, order_items(product_name, unit_price, quantity, line_total)")
     .eq("id", orderId)
     .maybeSingle();
   if (!token || !order || !["pending", "awaiting_payment"].includes(order.status)) {
@@ -57,7 +57,11 @@ export async function payInTestMode(orderId: string): Promise<void> {
       totalAmount: money(order.total),
       currency: order.currency,
       payerEmail: "test@testuser.com",
-      items: order.order_items.map((it) => ({
+      // Con descuento va un solo renglón: la suma de los renglones debe coincidir con el total.
+      items: (Number(order.discount) > 0
+        ? [{ product_name: "Pedido con descuento", unit_price: order.total, quantity: 1, line_total: order.total }]
+        : order.order_items
+      ).map((it) => ({
         title: it.product_name,
         unit_price: money(it.unit_price),
         quantity: it.quantity,

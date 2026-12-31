@@ -9,6 +9,7 @@ export type SalesBotIntent =
   | "PAGO"
   | "COMPRAR"
   | "YA_PAGUE"
+  | "PEDIDO"
   | "COMPROBANTE"
   | "SOPORTE"
   | "HUMANO"

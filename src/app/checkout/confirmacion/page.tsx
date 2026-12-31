@@ -41,6 +41,9 @@ export default async function CheckoutConfirmacionPage({
         Registramos tu pedido <span className="font-mono text-sm">{order.id.slice(0, 8)}</span>.
         Estado: <strong>{order.status}</strong>. Te contactaremos para coordinar pago y envío.
       </p>
+      {Number(order.discount) > 0 && (
+        <p className="mt-4 text-sm text-success">Descuento aplicado: −{formatPrice(Number(order.discount))}</p>
+      )}
       <p className="mt-4 text-lg font-bold text-brand">Total: {formatPrice(Number(order.total))}</p>
       <ul className="mt-6 space-y-2 text-sm">
         {(order.order_items as Array<{ product_name: string; quantity: number; line_total: number }>).map(
