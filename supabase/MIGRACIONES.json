@@ -53,6 +53,7 @@
     "20261231100000_tiendapro_ficha_producto.sql": "d2b477236564562edf0208acf8f154c4970ad1716dd54ee74c5b0781cb60a5dd",
     "20261231200000_tiendapro_patrimonio_digital.sql": "8f060d32cb474c407349d50d00be6ddda301af712f3fb4e41a3803f544f9bcc6",
     "20261231300000_tiendapro_jornadas_profesionales.sql": "78ad4b23f65d6f5986bf25c06a79e228bc43e4730202a2c945f8bbf4d2f76978",
-    "20261231400000_tiendapro_integridad_de_archivos.sql": "9fb2e3ece7c269e5f470c87e23ca3f82b4683eb6a63f4da1ef748ee2bf7efffa"
+    "20261231400000_tiendapro_integridad_de_archivos.sql": "9fb2e3ece7c269e5f470c87e23ca3f82b4683eb6a63f4da1ef748ee2bf7efffa",
+    "20261231500000_tiendapro_fidelizacion.sql": "b41fc049c25b374068b39be207ad9a79cbae8ac6413ef2f349f35ca08dee78ab"
   }
 }
