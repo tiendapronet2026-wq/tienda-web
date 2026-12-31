@@ -17,7 +17,7 @@ export default async function FichaClientePage({ params }: { params: Promise<{ i
   const { data: c } = await db.from("crm_contacts").select("*").eq("id", id).maybeSingle();
   if (!c) notFound();
 
-  const [oportunidades, conversaciones, actividades, productos, pedidos, entregas] = await Promise.all([
+  const [oportunidades, conversaciones, actividades, productos, pedidos, entregas, cupones] = await Promise.all([
     db.from("crm_opportunities").select("id, stage, lost_reason, order_id, created_at, products(name)").eq("contact_id", id).order("created_at", { ascending: false }),
     db.from("sales_conversations").select("id, channel, state, last_message_at").eq("contact_id", id).order("last_message_at", { ascending: false }),
     db.from("crm_activities").select("id, kind, body, due_at, done_at, created_at").eq("contact_id", id).order("created_at", { ascending: false }).limit(50),
@@ -28,6 +28,7 @@ export default async function FichaClientePage({ params }: { params: Promise<{ i
     c.profile_id
       ? db.from("digital_entitlements").select("id, status, granted_at, products(name)").eq("user_id", c.profile_id).order("created_at", { ascending: false }).limit(50)
       : { data: [] },
+    db.from("crm_coupons").select("id, code, percent, expires_at, used_at, voided_at").eq("contact_id", id).order("created_at", { ascending: false }).limit(20),
   ]);
 
   return (
@@ -141,6 +142,22 @@ export default async function FichaClientePage({ params }: { params: Promise<{ i
             </CrmForm>
             <ul className="mt-4">{actividades.data?.map((a) => <ActividadItem key={a.id} a={a} />)}</ul>
           </Panel>
+
+          {cupones.data?.length ? (
+            <Panel titulo="Descuentos">
+              <ul className="text-sm">
+                {cupones.data.map((d) => (
+                  <li key={d.id} className="flex flex-wrap justify-between gap-2 border-b border-border py-2 last:border-0">
+                    <span className="font-mono">{d.code}</span>
+                    <span className="text-muted">
+                      {d.percent}% ·{" "}
+                      {d.used_at ? `Usado el ${fechaHora(d.used_at)}` : d.voided_at ? "Anulado" : new Date(d.expires_at) < new Date() ? "Vencido" : `Vence el ${fechaHora(d.expires_at)}`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          ) : null}
 
           <Panel titulo="Conversaciones">
             {!conversaciones.data?.length ? (
