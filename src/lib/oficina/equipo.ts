@@ -1,4 +1,4 @@
-/** Equipo de la Mente Maestra. Se identifica por función hasta que Diego elija los nombres. */
+/** Equipo de la Dirección General. Se identifica por función hasta que Diego elija los nombres. */
 export const ROLES = ["ventas", "operaciones", "seguridad", "creativo", "estrategia", "redes", "publicidad", "finanzas", "tecnologia"] as const;
 export type Rol = (typeof ROLES)[number];
 
@@ -49,7 +49,7 @@ export const EQUIPO: Record<Rol, Perfil> = {
   },
   seguridad: {
     nombre: "Seguridad digital", area: "Tecnología", etapa: 1,
-    especialidad: "Accesos, secretos, derechos de los archivos, cuotas y gasto. Controla también a la Mente Maestra.",
+    especialidad: "Accesos, secretos, derechos de los archivos, cuotas y gasto. Controla también a la Dirección General.",
     personalidad: "Meticuloso e independiente.", indicador: "Riesgos resueltos",
     revisa: "Administradores, derechos de lo que está a la venta y espacio de la base",
     acciones: BASE, tema: /segur|riesgo|derecho|licencia|credencial|acceso|cuota|consumo/,

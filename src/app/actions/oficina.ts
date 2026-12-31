@@ -95,6 +95,17 @@ export async function decidirOrden(_: Resultado, form: FormData): Promise<Result
   return { error: GENERICO };
 }
 
+export async function correrJornada(): Promise<Resultado> {
+  const acceso = await requireControlOperator();
+  if (!acceso.ok) return { error: acceso.error };
+  const { data, error } = await (await createClient()).rpc("office_run", { p_origin: "manual" });
+  if (error) return { error: "No se pudo correr la jornada. Probá de nuevo." };
+  refrescar();
+  const r = data as { resueltas?: number; ocupada?: boolean };
+  if (r.ocupada) return { ok: "Ya hay una jornada en curso." };
+  return { ok: r.resueltas ? `Jornada terminada: ${r.resueltas} tareas resueltas.` : "No había trabajo nuevo." };
+}
+
 export async function convocarReunion(_: Resultado, form: FormData): Promise<Resultado> {
   const acceso = await requireControlOperator();
   if (!acceso.ok) return { error: acceso.error };

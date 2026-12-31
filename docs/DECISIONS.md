@@ -2,6 +2,11 @@
 
 Una entrada por decisión, la más nueva arriba. No se borran: si una cambia, se agrega otra que la reemplaza.
 
+## 2026-12-31
+
+- **Orden maestra (Diego).** Empresa comercial digital independiente, con productos digitales y físicos. Prioridad: módulo de productos y patrimonio digital. El cerebro se llama temporalmente "Dirección General de Tienda Pro".
+- **Jornadas en la base** con `pg_cron`: gratis, sin secretos nuevos y sin llamadas externas. Se descartó el cron de Vercel Hobby, que corre una vez por día.
+
 ## 2026-12-26, etapa 2
 
 - **GitHub (Diego).** Se publica con la cuenta propietaria del repositorio, mediante configuración propia de esta carpeta. No se amplían permisos a otras cuentas.

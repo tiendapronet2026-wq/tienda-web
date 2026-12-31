@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const nav = [
   { href: "/control", label: "Inicio", icon: "◉" },
-  { href: "/control/mm/oficina", label: "Mente Maestra", icon: "◈" },
+  { href: "/control/mm/oficina", label: "Dirección General", icon: "◈" },
   { href: "/control/instalaciones", label: "Instalaciones", icon: "⬡" },
   { href: "/control/clientes", label: "Clientes", icon: "◎" },
   { href: "/control/proyectos", label: "Proyectos", icon: "▣" },

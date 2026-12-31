@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -20,6 +21,7 @@ import {
   type ProcessResourceRow,
   type ProcessStepRow,
 } from "@/components/admin/ProductProcessSection";
+import { EquipoProducto } from "@/components/oficina/Trabajo";
 import { StockAdjustForm } from "@/components/admin/ProductForm";
 import { Archivos, Estados, Fisico, General, Imagenes, Precios, Venta } from "@/components/admin/producto/Pestanas";
 import type { Product } from "@/types/database";
@@ -309,6 +311,7 @@ export default async function EditProductPage({
     ...(fisico ? [["fisico", "Stock y envío"]] : []),
     ["venta", "Venta"],
     ["costos", "Costos"],
+    ["equipo", "Equipo"],
   ];
   const pedida = (await searchParams).tab;
   const tab = pestanas.some(([k]) => k === pedida) ? pedida! : "general";
@@ -344,6 +347,11 @@ export default async function EditProductPage({
       )}
       {tab === "venta" && <Venta p={product} />}
       {tab === "costos" && <Costos product={product} />}
+      {tab === "equipo" && (
+        <Suspense fallback={<p className="text-sm text-muted">Cargando…</p>}>
+          <EquipoProducto productId={product.id} />
+        </Suspense>
+      )}
     </div>
   );
 }

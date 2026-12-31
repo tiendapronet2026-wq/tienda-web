@@ -51,6 +51,7 @@
     "20261227070000_tiendapro_categorias_y_procedimientos.sql": "add4e7ffaf97299672c8150d8345e25b59182dfc1a78965040e0b046b281d940",
     "20261227080000_tiendapro_lectura_conexiones_servidor.sql": "5221bcf2fee7dae22e905f65fcf79d4fb30d067a6e6c2270fd7abaefbfc802e4",
     "20261231100000_tiendapro_ficha_producto.sql": "d2b477236564562edf0208acf8f154c4970ad1716dd54ee74c5b0781cb60a5dd",
-    "20261231200000_tiendapro_patrimonio_digital.sql": "8f060d32cb474c407349d50d00be6ddda301af712f3fb4e41a3803f544f9bcc6"
+    "20261231200000_tiendapro_patrimonio_digital.sql": "8f060d32cb474c407349d50d00be6ddda301af712f3fb4e41a3803f544f9bcc6",
+    "20261231300000_tiendapro_jornadas_profesionales.sql": "78ad4b23f65d6f5986bf25c06a79e228bc43e4730202a2c945f8bbf4d2f76978"
   }
 }

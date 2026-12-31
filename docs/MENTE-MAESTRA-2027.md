@@ -2,6 +2,10 @@
 
 Cerebro exclusivo de Tienda Pro. **Estado: oficina implementada por reglas, sin publicar** (ver `docs/STATUS.md`). Los roles se adaptaron de un proyecto modelo a la venta de productos digitales; no comparten memoria, datos ni permisos con él. Los nombres propios los elige Diego.
 
+## Jornadas automáticas (31/12)
+
+El cerebro se llama por ahora **Dirección General de Tienda Pro**; los identificadores técnicos no cambian. `office_run()` corre cada diez minutos dentro de Supabase (`pg_cron`), sin modelos pagos ni computadora encendida. Toma los avisos de la ficha (`product_events`) y los productos digitales que cambiaron, crea once tareas por producto y las resuelve con datos de la tienda. Lo que no puede comprobar queda como "falta un dato" o "sin herramienta". Cada tarea guarda profesional, fecha, herramienta y resultado (`office_work`); no publica, no envía y no gasta.
+
 ## Mente Maestra (dirección digital)
 
 Ejecutiva, estratégica y cercana. Coordina, delega, evalúa y discrepa con evidencia. Consulta en este orden: Diego, documentos aprobados, datos reales de la tienda, procedimientos, formación, investigación externa. Una inferencia siempre se presenta como tal.
