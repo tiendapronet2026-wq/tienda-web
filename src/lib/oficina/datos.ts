@@ -4,6 +4,7 @@ import { loadBridgeTasksForPanel } from "@/lib/bridge/repository";
 import { isTiendaProSupabaseConfigured } from "@/lib/platform/tenant-loader";
 import { leerConexiones } from "./conexiones";
 import { esRol, type Rol } from "./equipo";
+import { informe, type FilaInforme, type TrabajoBreve } from "./informe";
 import { revisar, type Foto } from "./revision";
 
 export type Orden = { id: string; titulo: string; detalle: string; estado: string; rol: Rol | null; evidencia: string | null; resultado: string | null; creada: string };
@@ -45,4 +46,12 @@ export async function cargarTrabajo(): Promise<Trabajo[]> {
   if (!isTiendaProSupabaseConfigured()) return [];
   const { data } = await (await createClient()).from("office_work").select(COLUMNAS_TRABAJO).order("created_at", { ascending: false }).limit(60);
   return (data ?? []) as unknown as Trabajo[];
+}
+
+/** Base del informe: lo resuelto en 30 días y todo lo que sigue esperando. */
+export async function cargarInforme(): Promise<FilaInforme[]> {
+  if (!isTiendaProSupabaseConfigured()) return [];
+  const desde = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const { data } = await (await createClient()).from("office_work").select("role, status, finished_at").gte("created_at", desde).limit(1000);
+  return informe((data ?? []) as TrabajoBreve[], new Date());
 }
