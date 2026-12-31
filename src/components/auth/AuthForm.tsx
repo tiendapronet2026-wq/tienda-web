@@ -44,16 +44,15 @@ export function AuthForm({
             <div className="relative">
               <BrandLogo variant="dark" href="/" />
               <h2 className="mt-8 text-3xl font-bold tracking-tight">
-                Una cuenta clara para explorar y organizar tus productos.
+                Tus compras digitales, en un solo lugar.
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-white/70">
-                Accedé a tu perfil, guardá tu carrito y preparate para cuando las compras online
-                estén disponibles.
+                Con tu cuenta pagás y descargás lo que compraste cuando quieras.
               </p>
               <ul className="mt-8 space-y-3 text-sm text-white/75">
-                <li>· Catálogo con stock visible</li>
-                <li>· Carrito persistente</li>
-                <li>· Gestión de cuenta sencilla</li>
+                <li>· Pago con Mercado Pago</li>
+                <li>· Descarga desde Mis compras</li>
+                <li>· Tu carrito se conserva</li>
               </ul>
             </div>
           </div>

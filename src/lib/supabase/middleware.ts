@@ -122,11 +122,14 @@ export async function updateSession(request: NextRequest) {
             memberships: [{ tenantId: "demo", role: "admin" as const, status: "active" as const }],
           };
 
-      const dest = resolvePostLoginRedirect({
+      const redirectParam = request.nextUrl.searchParams.get("redirect");
+      const resuelto = resolvePostLoginRedirect({
         ctx,
-        redirectParam: request.nextUrl.searchParams.get("redirect"),
+        redirectParam,
         enforcePlatformAuthorization: platformDb,
       });
+      // Un comprador sin panel no pidió nada privado: va a sus compras, no a "acceso denegado".
+      const dest = !redirectParam && resuelto === "/acceso-denegado" ? "/mis-compras" : resuelto;
       const next = request.nextUrl.clone();
       next.pathname = dest;
       next.search = "";

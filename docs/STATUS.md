@@ -1,6 +1,6 @@
 # Estado de Tienda Pro
 
-Actualizado: 27/12/2026. En producción: la etapa 2 completa (PR 35, `98b0256`), con las migraciones `20261227010000` a `040000` aplicadas, y la entrega privada. Versión anterior al PR 35: `c4aa3dc`, que ya no puede crear pedidos con la base actual.
+Actualizado: 31/12/2026. En producción: la etapa 2 completa (PR 35, `98b0256`), con las migraciones `20261227010000` a `040000` aplicadas, y la entrega privada. Versión anterior al PR 35: `c4aa3dc`, que ya no puede crear pedidos con la base actual.
 
 | Palabra | Significa |
 |---|---|
@@ -26,7 +26,7 @@ Actualizado: 27/12/2026. En producción: la etapa 2 completa (PR 35, `98b0256`),
 | Política de privacidad y eliminación de datos | Implementado, certificado, publicado | PR 36 |
 | Entrega privada: archivo en depósito cerrado y enlace que vence | Implementado, certificado | Publicado, con un archivo original de prueba. Falta probar la descarga con una compra |
 | Gestión de correo | Pendiente | Casilla de Tienda Pro definida, sin conectar |
-| WhatsApp | Publicado: guarda lo recibido | Bot apagado. Sin ningún mensaje real recibido todavía |
+| WhatsApp | Publicado: guarda lo recibido y el asistente está encendido | Recepción comprobada con un mensaje real el 27/12 |
 | Messenger | Existente, bloqueado | Página en el portafolio y `META_PAGE_ID` cargado. Faltan el token de página y la revisión de Meta |
 | Pack +150 | Bloqueado | Sin licencia de reventa acreditada. La base impide venderlo |
 | Campañas de Meta | Pendiente | Requiere presupuesto aprobado |
@@ -44,8 +44,12 @@ La certificación vigente de cada rama se consulta con `npm run verificar:estado
 ## Para completar la venta
 
 1. Atender solo a quien escribe primero, con seguimiento dentro de las 24 horas.
-2. Enviar un mensaje real por WhatsApp y confirmar que aparece en la bandeja.
-3. Cobro de prueba de ARS 1.000, solo con autorización.
+2. Resolver el rechazo de Mercado Pago al crear el pago (`UNAUTHORIZED` de políticas): revisar la aplicación en el panel de desarrolladores.
+3. Confirmar precio y venta del kit «Vendé con números claros». Está cargado, con archivo de entrega, sin publicar.
+4. Resolver el alojamiento: el plan gratuito de Vercel no admite uso comercial.
+5. Un cobro real de prueba, solo con autorización, para certificar pago y descarga. La entrega se probó sin cobro el 27/12.
+
+El 31/12 se ocultaron del catálogo los 6 productos físicos de muestra (se revierte con `catalog_visible`) y se corrigió el registro de compradores nuevos, que perdía el carrito y terminaba en «acceso denegado».
 
 ## Variables nuevas
 

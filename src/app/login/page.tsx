@@ -17,7 +17,7 @@ export default async function LoginPage({
       hiddenFields={redirect ? { redirect } : undefined}
       footer={
         <>
-          ¿No tenés cuenta? <AuthLink href="/registro">Crear cuenta</AuthLink>
+          ¿No tenés cuenta? <AuthLink href={redirect ? `/registro?redirect=${encodeURIComponent(redirect)}` : "/registro"}>Crear cuenta</AuthLink>
           <br />
           <AuthLink href="/recuperar-password">¿Olvidaste tu contraseña?</AuthLink>
         </>
