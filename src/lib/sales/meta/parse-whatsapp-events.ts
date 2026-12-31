@@ -117,6 +117,20 @@ export function parseWhatsAppCloudWebhookPayload(payload: unknown): WhatsAppPars
           continue;
         }
 
+        // Audio, documento, video, ubicación o contacto: también es un cliente que escribió.
+        if (["audio", "video", "document", "location", "contacts", "sticker"].includes(type)) {
+          messages.push({
+            externalUserId,
+            providerMessageId,
+            text: `[${type}]`,
+            timestamp: Number.isFinite(timestamp) ? timestamp : Date.now(),
+            isEcho: false,
+            kind: "other",
+            contactName: names.get(externalUserId),
+          });
+          continue;
+        }
+
         ignored += 1;
       }
 

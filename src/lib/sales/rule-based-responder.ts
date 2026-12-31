@@ -5,6 +5,7 @@ const RULES: { intent: SalesBotIntent; patterns: RegExp[] }[] = [
   { intent: "YA_PAGUE", patterns: [/ya\s+pagu[eé]/i, /pago\s+hecho/i, /transfer[ií]/i] },
   { intent: "HUMANO", patterns: [/persona\b/i, /humano/i, /asesor/i] },
   { intent: "SOPORTE", patterns: [/problema/i, /no\s+funciona/i, /error/i, /reclamo/i, /ayuda/i] },
+  { intent: "PEDIDO", patterns: [/\bmi\s+(pedido|compra)\b/i, /estado\s+(de|del)\b/i] },
   { intent: "COMPRAR", patterns: [/\bcomprar\b/i, /lo\s+quiero/i, /pasame\s+el\s+link/i, /enlace/i] },
   { intent: "PAGO", patterns: [/c[oó]mo\s+(se\s+)?pag/i, /mercado\s*pago/i, /medios?\s+de\s+pago/i] },
   { intent: "ENTREGA", patterns: [/c[oó]mo\s+(lo\s+)?recib/i, /entrega/i, /acceso/i, /descarga/i] },
@@ -36,6 +37,9 @@ export class RuleBasedResponder implements SalesBotResponder {
       return "Cuando Mercado Pago confirme el pago, tu acceso se habilita en Mis compras, con la misma cuenta que usaste para comprar.";
     }
     if (this.shouldOfferHandoff(intent, ctx.consecutiveFallbacks, ctx)) return PERSONA;
+    if (intent === "PEDIDO") {
+      return "No encuentro un pedido hecho desde esta conversación. Si compraste en la web, lo ves en Mis compras; si algo no aparece, escribí \"persona\".";
+    }
     if (intent === "ENTREGA") {
       return "La entrega es digital: cuando Mercado Pago confirma el pago, descargás tus archivos desde Mis compras.";
     }

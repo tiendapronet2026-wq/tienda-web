@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { DigitalEntitlementAccessButton } from "@/components/digital/DigitalEntitlementAccessButton";
 import { requireAuth } from "@/lib/auth/session";
+import { cuponVigente, venceElDia } from "@/lib/crm/cupones";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { sitioPublicoAbierto } from "@/lib/site/modo-publico";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,10 +17,19 @@ export default async function MisComprasPage() {
     .eq("status", "active")
     .order("granted_at", { ascending: false });
 
+  const cupon = await cuponVigente(createAdminClient(), user.id);
+
   return (
     <div className="tp-container py-10 sm:py-12">
       <h1 className="text-3xl font-bold">Mis compras digitales</h1>
       <p className="mt-2 text-muted">Accedé al contenido de los packs que compraste con esta cuenta.</p>
+
+      {cupon && (
+        <p className="mt-6 rounded-xl border border-border bg-brand-soft p-4 text-sm">
+          Tenés {cupon.percent}% de descuento en tu próxima compra hasta el {venceElDia(cupon.expires_at)}. Código:{" "}
+          <strong className="font-mono">{cupon.code}</strong>
+        </p>
+      )}
 
       {!entitlements?.length ? (
         <div className="mt-10 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">

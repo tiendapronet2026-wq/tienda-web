@@ -28,13 +28,14 @@ export async function ensureMercadoPagoCheckoutForOrder(params: {
   const admin = createAdminClient();
   const { data: order, error } = await admin
     .from("orders")
-    .select("id, user_id, status, total, currency, mp_order_id, mp_idempotency_key")
+    .select("id, user_id, status, total, discount, currency, mp_order_id, mp_idempotency_key")
     .eq("id", params.orderId)
     .maybeSingle<{
       id: string;
       user_id: string;
       status: string;
       total: number;
+      discount: number;
       currency: string;
       mp_order_id: string | null;
       mp_idempotency_key: string | null;
@@ -85,7 +86,11 @@ export async function ensureMercadoPagoCheckoutForOrder(params: {
     totalAmount: formatAmountArs(Number(order.total)),
     currency: order.currency,
     payerEmail: params.userEmail,
-    items: items.map((it) => ({
+    // Con descuento va un solo renglón: la suma de los renglones debe coincidir con el total.
+    items: (Number(order.discount) > 0
+      ? [{ product_name: "Pedido con descuento", unit_price: order.total, quantity: 1, line_total: order.total }]
+      : items
+    ).map((it) => ({
       title: it.product_name,
       unit_price: formatAmountArs(Number(it.unit_price)),
       quantity: it.quantity,

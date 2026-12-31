@@ -10,6 +10,7 @@ import { isCheckoutEnabled } from "@/lib/checkout/flags";
 import { reloadCartLinesFromCatalog } from "@/lib/checkout/cart-catalog";
 import { DIGITAL_TEST_ORDER_MARKER } from "@/lib/digital/constants";
 import { CheckoutError, createStoreOrder } from "@/lib/checkout/create-order";
+import { cuponVigente } from "@/lib/crm/cupones";
 import { cartRequiresShipping, type ShippingInput } from "@/lib/checkout/place-order";
 import { isMercadoPagoOrdersCheckoutEnabled } from "@/lib/integrations/mercadopago/flags";
 import { shouldUseMercadoPagoOrdersCheckout } from "@/lib/integrations/mercadopago/mp-checkout";
@@ -91,6 +92,10 @@ async function createOrderFromCart(formData: FormData): Promise<string> {
     notes = mergePilotOrderMarker(notes);
   }
 
+  // Un código mal escrito frena antes de crear el pedido, con el carrito intacto.
+  const codigo = String(formData.get("coupon") ?? "").trim().toUpperCase().slice(0, 40);
+  if (codigo && (await cuponVigente(admin, user.id))?.code !== codigo) throw new CheckoutError("cupon");
+
   const { orderId } = await createStoreOrder(admin, {
     userId: user.id,
     idempotencyKey,
@@ -107,6 +112,12 @@ async function createOrderFromCart(formData: FormData): Promise<string> {
         }
       : null,
   });
+
+  if (codigo) {
+    // Si no se pudo aplicar, el pedido queda a precio completo y se ve antes de pagar.
+    const { error } = await admin.rpc("apply_loyalty_coupon", { p_order_id: orderId, p_user_id: user.id, p_code: codigo });
+    if (error) console.warn("cupon_no_aplicado", orderId);
+  }
 
   revalidatePath("/carrito");
   revalidatePath("/admin/pedidos");

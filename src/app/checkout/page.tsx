@@ -8,6 +8,7 @@ import { requireAuth } from "@/lib/auth/session";
 import { isCheckoutEnabled } from "@/lib/checkout/flags";
 import { formatPrice } from "@/lib/utils";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { cuponVigente, venceElDia } from "@/lib/crm/cupones";
 import { reloadCartLinesFromCatalog } from "@/lib/checkout/cart-catalog";
 import {
   cartFulfillmentMode,
@@ -25,7 +26,7 @@ export default async function CheckoutPage() {
     redirect("/carrito?error=checkout-off");
   }
 
-  await requireAuth("/login?redirect=/checkout");
+  const user = await requireAuth("/login?redirect=/checkout");
   const rawItems = await getCartItems();
 
   if (!rawItems.length) {
@@ -41,6 +42,7 @@ export default async function CheckoutPage() {
   const requiresShipping = cartRequiresShipping(lines);
   const fulfillmentMode = cartFulfillmentMode(lines);
   const { subtotal, total } = computeOrderTotals(lines);
+  const cupon = await cuponVigente(admin, user.id);
   const idempotencyKey = randomUUID();
   const pagoOnline = shouldUseMercadoPagoOrdersCheckout(lines);
   const showDigitalTestFlag =
@@ -127,6 +129,21 @@ export default async function CheckoutPage() {
                 ). Revisá <strong>Mis compras</strong> cuando el pago esté aprobado.
               </p>
             </div>
+          )}
+
+          {cupon && (
+            <label className="block text-sm">
+              <span className="font-medium text-foreground">
+                Tu descuento del {cupon.percent}% (vence el {venceElDia(cupon.expires_at)})
+              </span>
+              <input
+                name="coupon"
+                defaultValue={cupon.code}
+                maxLength={40}
+                className="mt-1 w-full rounded-[var(--radius-md)] border border-border px-3 py-2"
+              />
+              <span className="mt-1 block text-xs text-muted">Se descuenta al confirmar. Borralo si querés guardarlo para otra compra.</span>
+            </label>
           )}
 
           <label className="block text-sm">
