@@ -1,0 +1,8 @@
+# Cuenta de Cloudflare de Tienda Pro, plan gratuito. Ver docs/IA.md.
+name = "tiendapro-ia"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[ai]
+binding = "AI"
