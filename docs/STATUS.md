@@ -16,6 +16,7 @@ Actualizado: 31/12/2026. En producción: la etapa 2 completa (PR 35, `98b0256`),
 | Componente | Estado | Rama o detalle |
 |---|---|---|
 | Patrimonio digital (colección, ubicación, huella, respaldo, historial, estados por archivo y capacidad en `/admin/inventario`) | Implementado, certificado y publicado | PR 47 y siguiente; migración `20261231200000` aplicada en producción. Drive no se puede medir desde la tienda |
+| Seguridad y respaldo (copia diaria de base y archivos al Drive de Tienda Pro, restauración probada en base de pruebas, escaneo de secretos en GitHub) | Funcionando desde el 31/12: primera copia con 331 filas y 7 archivos | PR 57; `docs/RECUPERACION.md`. Falta proteger `master` (GitHub pide verificar identidad) |
 | Jornadas automáticas de los profesionales: once tareas por producto, cada diez minutos en la base | Implementado, certificado | PR 49; migración `20261231300000` aplicada en producción. Equipo nombrado el 31/12: FARO más diez |
 | IA de los profesionales (Workers AI gratuito), conversaciones, coordinación diaria de FARO | Implementado | `workers/ia`, `src/lib/ia`, migración `20261231600000` |
 | Reglas, verificador incremental y recuperación | Adaptado, certificado, publicado | PR 34 |
@@ -43,6 +44,13 @@ La certificación vigente de cada rama se consulta con `npm run verificar:estado
 - Responde solo a quien escribe primero. Se enciende con `TIENDAPRO_WHATSAPP_SALES_ENABLED=1`.
 - Categorías digitales genéricas con las portadas del kit gráfico. Impresión 3D, grabado láser y personalizados se cargan como productos físicos (costos y cotizaciones ya existen).
 - Informes por día en `/admin/informes`. Procedimientos comerciales en la biblioteca de la Mente Maestra.
+
+## Asistente, CRM y fidelización (31/12)
+
+- Publicado (PR 60, migración `20261231500000_tiendapro_fidelizacion` aplicada): estado del pedido hecho desde el enlace de la conversación, envío fallido visible en la bandeja, audios y documentos registrados, correo y productos consultados en la ficha del cliente.
+- Cupón del 10 % por 30 días y un solo uso al pagar una compra. Certificado con base de pruebas; sin compra real.
+- Lu usa la capa de IA común y, si falla o está apagada, contesta por reglas.
+- Pendiente: ninguna respuesta de WhatsApp se comprobó todavía. Meta muestra un aviso de método de pago faltante. Sin envío de correo.
 
 ## Carga de productos (31/12)
 
