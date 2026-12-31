@@ -1,125 +1,97 @@
 import Link from "next/link";
-import Image from "next/image";
-import { createClient } from "@/lib/supabase/server";
+import { importarProductos } from "@/app/admin/actions/ficha";
+import { CrmForm } from "@/components/crm/CrmForm";
+import { campo, Panel, Vacio } from "@/components/crm/piezas";
+import { ProductImage } from "@/components/ProductImage";
+import { Badge } from "@/components/ui/Badge";
+import { ButtonLink } from "@/components/ui/Button";
 import { requireAdmin } from "@/lib/auth/session";
+import { ESTADOS, TIPOS, precioVigente } from "@/lib/productos/ficha";
+import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/utils";
+import type { Product } from "@/types/database";
 
 export default async function AdminProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; categoria?: string; estado?: string }>;
+  searchParams: Promise<{ q?: string; categoria?: string; estado?: string; tipo?: string }>;
 }) {
   await requireAdmin();
-  const { q, categoria, estado } = await searchParams;
+  const { q, categoria, estado, tipo } = await searchParams;
   const supabase = await createClient();
+  const { data: categories } = await supabase.from("categories").select("id, name").order("name");
 
-  const { data: categories } = await supabase.from("categories").select("id, name, slug").order("name");
-
-  let query = supabase.from("products").select("*, categories(name)").order("name");
-
-  if (q) query = query.ilike("name", `%${q}%`);
-  if (categoria) {
-    const cat = categories?.find((c) => c.slug === categoria);
-    if (cat) query = query.eq("category_id", cat.id);
-  }
-  if (estado === "activo") query = query.eq("is_active", true);
-  if (estado === "inactivo") query = query.eq("is_active", false);
-  if (estado === "destacado") query = query.eq("is_featured", true);
-  if (estado === "stock-bajo") query = query.eq("track_stock", true).lte("stock", 5);
-
-  const { data: products } = await query;
+  let query = supabase.from("products").select("*, categories(name)").order("created_at", { ascending: false }).limit(500);
+  const buscado = q?.replace(/[,()"\\%]/g, " ").trim();
+  if (buscado) query = query.or(`name.ilike.%${buscado}%,sku.ilike.%${buscado}%`);
+  if (categoria) query = query.eq("category_id", categoria);
+  if (tipo) query = query.eq("product_type", tipo);
+  query = estado ? query.eq("status", estado) : query.neq("status", "archivado");
+  const { data } = await query;
+  const products = (data ?? []) as Product[];
+  const select = `${campo} sm:w-auto`;
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold">Productos</h1>
-        <Link
-          href="/admin/productos/nuevo"
-          className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white"
-        >
-          Nuevo producto
-        </Link>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Productos</h1>
+        <div className="flex gap-2">
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- es una descarga, no una página */}
+          <a href="/admin/productos/exportar" className="inline-flex h-11 items-center rounded-lg border border-border px-4 text-sm font-semibold hover:border-brand">Exportar</a>
+          <ButtonLink href="/admin/productos/nuevo">Nuevo producto</ButtonLink>
+        </div>
       </div>
 
-      <form className="mt-6 flex flex-wrap gap-3">
-        <input
-          name="q"
-          defaultValue={q}
-          placeholder="Buscar..."
-          className="rounded-xl border border-border px-4 py-2 text-sm"
-        />
-        <select name="categoria" defaultValue={categoria} className="rounded-xl border border-border px-4 py-2 text-sm">
+      <form className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <input name="q" defaultValue={q} placeholder="Nombre o SKU" aria-label="Buscar" className={`${campo} sm:w-56`} />
+        <select name="categoria" defaultValue={categoria ?? ""} aria-label="Categoría" className={select}>
           <option value="">Todas las categorías</option>
-          {categories?.map((c) => (
-            <option key={c.id} value={c.slug}>
-              {c.name}
-            </option>
-          ))}
+          {categories?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <select name="estado" defaultValue={estado} className="rounded-xl border border-border px-4 py-2 text-sm">
-          <option value="">Todos</option>
-          <option value="activo">Activos</option>
-          <option value="inactivo">Inactivos</option>
-          <option value="destacado">Destacados</option>
-          <option value="stock-bajo">Stock bajo</option>
+        <select name="tipo" defaultValue={tipo ?? ""} aria-label="Tipo" className={select}>
+          <option value="">Todos los tipos</option>
+          {Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <button type="submit" className="rounded-xl bg-hero px-4 py-2 text-sm font-semibold text-white">
-          Filtrar
-        </button>
+        <select name="estado" defaultValue={estado ?? ""} aria-label="Estado" className={select}>
+          <option value="">Sin archivados</option>
+          {Object.entries(ESTADOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        <button className="h-11 rounded-lg border border-border bg-surface px-4 text-sm font-semibold hover:border-brand">Filtrar</button>
       </form>
 
-      <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-surface">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-border bg-surface-muted">
-            <tr>
-              <th className="px-4 py-3">Producto</th>
-              <th className="px-4 py-3">SKU</th>
-              <th className="px-4 py-3">Precio</th>
-              <th className="px-4 py-3">Stock</th>
-              <th className="px-4 py-3">Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            {products?.map((product) => (
-              <tr key={product.id} className="border-b border-border">
-                <td className="px-4 py-3">
-                  <Link href={`/admin/productos/${product.id}`} className="flex items-center gap-3">
-                    <div className="relative h-10 w-10 overflow-hidden rounded-lg bg-surface-muted">
-                      {product.image_url && (
-                        <Image src={product.image_url} alt="" fill className="object-cover" sizes="40px" />
-                      )}
-                    </div>
-                    <span className="font-medium hover:text-brand">{product.name}</span>
-                  </Link>
-                </td>
-                <td className="px-4 py-3 text-muted">{product.sku ?? "—"}</td>
-                <td className="px-4 py-3">{formatPrice(product.price)}</td>
-                <td className="px-4 py-3">
-                  {product.track_stock ? (
-                    <span className={product.stock <= product.low_stock_threshold ? "text-error" : ""}>
-                      {product.stock}
-                    </span>
-                  ) : (
-                    "∞"
-                  )}
-                </td>
-                <td className="px-4 py-3">
-                  <span
-                    className={`rounded-full px-2 py-1 text-xs font-semibold ${
-                      product.is_active ? "bg-brand-soft text-brand" : "bg-surface-muted text-text-secondary"
-                    }`}
-                  >
-                    {product.is_active ? "Activo" : "Inactivo"}
+      {!products.length ? <Vacio>No hay productos que coincidan.</Vacio> : (
+        <ul className="divide-y divide-border rounded-[var(--radius-xl)] border border-border bg-surface">
+          {products.map((p) => (
+            <li key={p.id}>
+              <Link href={`/admin/productos/${p.id}`} className="flex items-center gap-3 p-3 hover:bg-surface-muted">
+                <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-surface-muted">
+                  <ProductImage src={p.image_url} alt="" className="object-cover" sizes="48px" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">{p.name}</span>
+                  <span className="block truncate text-xs text-muted">
+                    {TIPOS[p.product_type]}. {p.categories?.name ?? "Sin categoría"}. {p.sku ?? "Sin SKU"}{p.track_stock ? `. Stock ${p.stock}` : ""}
                   </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!products?.length && (
-          <p className="p-8 text-center text-muted">No hay productos que coincidan.</p>
-        )}
-      </div>
+                </span>
+                <span className="text-right">
+                  <span className="block text-sm font-semibold">{formatPrice(precioVigente(p))}</span>
+                  <Badge tone={p.status === "publicado" ? "available" : "neutral"}>{ESTADOS[p.status]}</Badge>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <details className="rounded-[var(--radius-xl)]">
+        <summary className="cursor-pointer py-2 text-sm font-semibold text-brand">Importar varios productos</summary>
+        <Panel titulo="Pegar una planilla">
+          <CrmForm accion={importarProductos} boton="Importar como borradores">
+            <textarea name="planilla" rows={5} required aria-label="Planilla" className={`h-auto py-2 font-mono ${campo}`} placeholder="nombre;tipo;precio;categoria;descripcion_breve" />
+            <p className="text-sm text-muted">Usá las mismas columnas que da «Exportar». Nunca publica ni pisa productos existentes.</p>
+          </CrmForm>
+        </Panel>
+      </details>
     </div>
   );
 }

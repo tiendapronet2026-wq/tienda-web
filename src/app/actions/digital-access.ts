@@ -13,5 +13,5 @@ export async function openDigitalEntitlementAccess(entitlementId: string) {
     return { error: "No tenés acceso a este contenido o aún no está disponible." };
   }
 
-  return { accessUrl: result.accessUrl, label: result.label };
+  return { files: result.files };
 }

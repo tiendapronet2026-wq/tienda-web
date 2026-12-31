@@ -9,4 +9,8 @@ b24df3405af22acbfe418a7a715394c7ee25960c:supabase/tests/isolated/product_channel
 b4ead6773c1507b23a1731dc27f5370e15982a42:.github/workflows/ci.yml:generic-api-key:37
 # Revisado el 31/12/2026: valor de relleno del CI (termina en ".placeholder").
 e1e705ad0791eedda0893726a73f1e9404778d1e:.github/workflows/ci.yml:generic-api-key:40
+# Revisado el 31/12/2026: el mismo relleno del CI (termina en ".placeholder") en el commit del PR 13.
 8c5e3bdda0e0d2d319bff49255bcf99dcb6c2b57:.github/workflows/ci.yml:generic-api-key:40
+# Revisados el 31/12/2026: huella SHA-256 de una migración y token inventado (abc…123) de una prueba.
+8c1a6f62ad373e9eae65267ba903aeaf1408e36b:supabase/MIGRACIONES.json:generic-api-key:38
+8de259fea7bd4dc988ed7746619ffb54bd6740d5:src/lib/bridge/github-delivery.test.ts:github-app-token:21

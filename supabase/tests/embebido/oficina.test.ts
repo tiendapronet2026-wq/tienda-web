@@ -34,6 +34,17 @@ describe("derechos de los productos digitales", () => {
     expect((await pedido(pack, "oficina-clave-3", "[DIGITAL_TEST] prueba"))[0].r.order_id).toBeTruthy();
   });
 
+  it("el patrimonio guarda el historial y solo lo lee un administrador", async () => {
+    await web(JEFE, "insert into public.digital_inventory (sku, title) values ('DOC-1', 'Manual')");
+    await web(JEFE, "update public.digital_inventory set collection = 'documentacion' where sku = 'DOC-1'");
+    const q = "select previous ->> 'collection' as antes from public.digital_inventory_history";
+    expect(await web(JEFE, q)).toEqual([{ antes: "comercial" }]);
+    expect(await web(CLIENTE, q)).toEqual([]);
+    await expect(web(JEFE, "delete from public.digital_inventory_history")).rejects.toThrow("permission denied");
+    await expect(web(JEFE, "update public.digital_inventory set collection = 'publico' where sku = 'DOC-1'")).rejects.toThrow("check");
+    await db.query("delete from public.digital_inventory where sku = 'DOC-1'");
+  });
+
   it("acreditar exige evidencia y solo lo hace un administrador", async () => {
     await web(JEFE, "insert into public.digital_inventory (sku, title, product_id) values ('PACK-150', 'Pack', $1)", [pack]);
     await expect(web(JEFE, "update public.digital_inventory set rights_status = 'acreditado' where sku = 'PACK-150'")).rejects.toThrow("digital_inventory_evidencia");

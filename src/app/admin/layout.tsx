@@ -10,8 +10,9 @@ const links = [
   { href: "/admin/pedidos", label: "Pedidos y pagos" },
   { href: "/admin/productos", label: "Productos" },
   { href: "/admin/categorias", label: "Categorías" },
+  { href: "/admin/promociones", label: "Promociones" },
   { href: "/admin/archivos", label: "Archivos y entregas" },
-  { href: "/admin/inventario", label: "Inventario digital" },
+  { href: "/admin/inventario", label: "Patrimonio digital" },
   { href: "/admin/cotizaciones", label: "Cotizaciones" },
   { href: "/admin/informes", label: "Informes" },
 ];

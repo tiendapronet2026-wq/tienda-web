@@ -15,6 +15,8 @@ Actualizado: 31/12/2026. En producción: la etapa 2 completa (PR 35, `98b0256`),
 
 | Componente | Estado | Rama o detalle |
 |---|---|---|
+| Patrimonio digital (colección, ubicación, huella, respaldo e historial en `/admin/inventario`) | Implementado, certificado y publicado | PR 47; migración `20261231200000` aplicada en producción |
+| Jornadas automáticas de los profesionales: once tareas por producto, cada diez minutos en la base | Implementado, certificado | PR 49; migración `20261231300000` aplicada en producción. Nombres y perfiles pendientes de Diego |
 | Reglas, verificador incremental y recuperación | Adaptado, certificado, publicado | PR 34 |
 | Checkout: pedido atómico, precio en servidor, idempotencia, piloto restringido | Implementado, certificado | PR 35. Publicado |
 | Webhook de Mercado Pago y entrega tras pago acreditado | Existente, corregido y certificado | Publicado. Sin cobro real |
@@ -40,6 +42,16 @@ La certificación vigente de cada rama se consulta con `npm run verificar:estado
 - Responde solo a quien escribe primero. Se enciende con `TIENDAPRO_WHATSAPP_SALES_ENABLED=1`.
 - Categorías digitales genéricas con las portadas del kit gráfico. Impresión 3D, grabado láser y personalizados se cargan como productos físicos (costos y cotizaciones ya existen).
 - Informes por día en `/admin/informes`. Procedimientos comerciales en la biblioteca de la Mente Maestra.
+
+## Carga de productos (31/12)
+
+- En Administración, Productos: ficha por pestañas (general, precio y promoción, archivos, imágenes, stock y envío, venta, costos), estados de borrador a archivado, duplicar, previsualizar, importar y exportar.
+- Los archivos se suben desde el navegador directo al depósito privado. Límite del plan gratuito: 50 MB por archivo y 1 GB en total. Lo más pesado se vincula desde Drive; no hay importación automática desde Drive.
+- Sin derecho de venta acreditado, el archivo se guarda pero no se entrega ni se publica.
+- Banners propios en Promociones, con vigencia y conteo de clics. El precio promocional lo calcula la base.
+- Circuito comercial: la ficha anota cada novedad en `product_events`; la reparte la Dirección General.
+- El cobro no cambió: sigue limitado al piloto.
+- Migración: `20261231100000_tiendapro_ficha_producto`. Aplicar antes de publicar el código.
 
 ## Para completar la venta
 

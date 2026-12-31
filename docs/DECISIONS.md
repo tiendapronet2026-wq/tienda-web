@@ -31,3 +31,10 @@ Una entrada por decisión, la más nueva arriba. No se borran: si una cambia, se
 
 - 2026-12-09: el rediseño se hace sobre el código existente, sin reconstruir (Diego).
 - 2026-09-19: monolito modular en un repositorio, sin microservicios. Ver `architecture-modular.md`.
+
+## 31/12/2026. Ficha de producto
+
+- `digital_delivery_resources` guarda los archivos de cada producto (varios, con versión y huella); `digital_inventory` sigue siendo el registro de patrimonio y derechos.
+- Quitar un archivo de una ficha no lo borra del depósito.
+- `products.status` describe la situación; el permiso público sigue siendo `is_active` más `catalog_visible`.
+- El precio promocional se resuelve en la base al crear el pedido.

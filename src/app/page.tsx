@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PlatformHome } from "@/components/platform/PlatformHome";
+import { InicioTienda } from "@/components/store/InicioTienda";
 import { Proximamente } from "@/components/site/Proximamente";
 import { sitioPublicoAbierto } from "@/lib/site/modo-publico";
 
@@ -15,5 +15,5 @@ export function generateMetadata(): Metadata {
 }
 
 export default function HomePage() {
-  return sitioPublicoAbierto() ? <PlatformHome /> : <Proximamente />;
+  return sitioPublicoAbierto() ? <InicioTienda /> : <Proximamente />;
 }
