@@ -98,3 +98,10 @@ El 31/12 se ocultaron del catálogo los 6 productos físicos de muestra (se revi
 - Comparar los cerca de 25 archivos sin publicar de la computadora anterior.
 - Gratis y recomendado: 2FA en Vercel, y análisis de secretos con protección de push en GitHub.
 - Las ramas remotas ya integradas se pueden borrar con autorización.
+
+## Alojamiento en Cloudflare (31/12): no se migra
+
+- La tienda compila y funciona en un Worker (`tienda-web`, vinculado a este repositorio). Muestra: 107 pedidos sin errores a páginas livianas.
+- Consumo medido: CPU mediana 11,7 ms y percentil 99 de 148 ms. El plan gratis permite 10 ms por pedido, así que no entra.
+- Producción sigue en Vercel Hobby, que no permite vender. Para abrir la venta falta decidir el alojamiento; nada se contrató.
+- El Worker queda sin dirección pública (`workers_dev: false`). Para volver a medir, cambiarlo a `true`.
