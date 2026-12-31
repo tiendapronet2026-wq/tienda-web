@@ -17,10 +17,10 @@ Referencia: Documento Maestro ALQUIMIA 1.13.0 y Kit 1.22.0 (`3d78464`). Tienda P
 
 | Cambio | Estado |
 |---|---|
-| Seguridad Digital pasa a llamarse Carlos (mismo rol, permisos y memoria) | Implementado. Migración `20261231960000_tiendapro_carlos.sql` |
-| Administración: menú agrupado por Ventas, Catálogo, Gestión y Costos; acceso a FARO para quien opera Control | Implementado |
-| Oficina Digital con los colores y componentes de la tienda (se retira su paleta oscura) | Implementado; falta revisión visual con sesión |
-| Control: fuera del menú las pantallas sin datos reales (rutas conservadas) | Implementado |
+| Seguridad Digital pasa a llamarse Carlos (mismo rol, permisos y memoria) | Publicado (PR 73). Migración sin aplicar: `20261231960000_tiendapro_carlos.sql` |
+| Administración: menú agrupado por Ventas, Catálogo, Gestión y Costos; acceso a FARO para quien opera Control | Publicado (PR 73) |
+| Oficina Digital con los colores y componentes de la tienda (se retira su paleta oscura) | Publicado (PR 73); falta revisión visual con sesión |
+| Control: fuera del menú las pantallas sin datos reales (rutas conservadas) | Publicado (PR 73) |
 | Biblioteca Maestra de ALQUIMIA | Pendiente: es propia de ALQUIMIA y este repositorio es público |
 | Órdenes de trabajo del PR 37 | Duplican la mesa de decisiones (`bridge_tasks`): no integrar |
 
