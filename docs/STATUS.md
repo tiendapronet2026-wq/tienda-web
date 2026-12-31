@@ -52,6 +52,8 @@ La certificación vigente de cada rama se consulta con `npm run verificar:estado
 - Circuito comercial: la ficha anota cada novedad en `product_events`; la reparte la Dirección General.
 - El cobro no cambió: sigue limitado al piloto.
 - Migración: `20261231100000_tiendapro_ficha_producto`, aplicada.
+- Certificado en producción (31/12) con un producto rotulado [PRUEBA], luego archivado: alta, imágenes, archivos, descarga, edición, promoción, banner, vista previa, tareas del equipo y ancho de 390 y 820 px. Sin probar: Drive real y la ficha pública, porque la tienda sigue cerrada.
+- Cobro en línea inhabilitado (`TIENDAPRO_MP_ORDERS_CHECKOUT_ENABLED=0`) hasta certificarlo. El registro de pedidos sigue habilitado.
 
 ## Para completar la venta
 
