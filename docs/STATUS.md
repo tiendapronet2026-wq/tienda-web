@@ -16,7 +16,7 @@ Actualizado: 31/12/2026. En producción: la etapa 2 completa (PR 35, `98b0256`),
 | Componente | Estado | Rama o detalle |
 |---|---|---|
 | Patrimonio digital (colección, ubicación, huella, respaldo, historial, estados por archivo y capacidad en `/admin/inventario`) | Implementado, certificado y publicado | PR 47 y siguiente; migración `20261231200000` aplicada en producción. Drive no se puede medir desde la tienda |
-| Seguridad y respaldo (copia diaria de base y archivos al Drive de Tienda Pro, restauración probada en base de pruebas, escaneo de secretos en GitHub) | Funcionando desde el 31/12: primera copia con 331 filas y 7 archivos | PR 57; `docs/RECUPERACION.md`. Falta proteger `master` (GitHub pide verificar identidad) |
+| Seguridad y respaldo (copia diaria de base y archivos al Drive de Tienda Pro, restauración probada en base de pruebas, escaneo de secretos en GitHub) | Funcionando desde el 31/12: primera copia con 331 filas y 7 archivos | PR 57; `docs/RECUPERACION.md`. `master` protegida contra borrado y reescritura (31/12) |
 | Jornadas automáticas de los profesionales: once tareas por producto, cada diez minutos en la base | Implementado, certificado | PR 49; migración `20261231300000` aplicada en producción. Equipo nombrado el 31/12: FARO más diez |
 | IA de los profesionales (Workers AI gratuito), conversaciones, coordinación diaria de FARO | Implementado | `workers/ia`, `src/lib/ia`, migración `20261231600000` |
 | Reglas, verificador incremental y recuperación | Adaptado, certificado, publicado | PR 34 |
