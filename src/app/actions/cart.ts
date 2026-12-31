@@ -9,6 +9,7 @@ import {
   getOrCreateSessionId,
   MAX_CART_QUANTITY,
 } from "@/lib/cart/session";
+import { opcion, precioVigente } from "@/lib/productos/ficha";
 import { isPilotDigital1000Buyer, isPilotDigital1000Sku } from "@/lib/digital/pilot-digital-1000";
 
 async function getCartClientReadOnly() {
@@ -38,11 +39,12 @@ async function getCartClientForMutation() {
 async function validateProductForCart(productId: string) {
   const { data: product } = await createAdminClient()
     .from("products")
-    .select("id, is_active, stock, track_stock, sku")
+    .select("id, is_active, stock, track_stock, sku, commerce")
     .eq("id", productId)
     .maybeSingle();
 
-  if (!product || !product.is_active) {
+  const vendible = product && (opcion(product.commerce, "allow_cart") || opcion(product.commerce, "allow_buy_now"));
+  if (!product || !product.is_active || !vendible) {
     throw new Error("Producto no disponible.");
   }
 
@@ -178,5 +180,6 @@ export async function getCartItems() {
   }
 
   const { data } = await query;
-  return data ?? [];
+  // El carrito muestra el mismo precio que va a cobrar la base.
+  return (data ?? []).map((item) => (item.products ? { ...item, products: { ...item.products, price: precioVigente(item.products) } } : item));
 }

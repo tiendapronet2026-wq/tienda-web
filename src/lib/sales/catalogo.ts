@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSiteUrl } from "@/lib/cart/session";
 import { buildTrackedOfferUrl } from "@/lib/sales/tracking";
+import { precioVigente } from "@/lib/productos/ficha";
 import { formatPrice } from "@/lib/utils";
 
 export type ProductoOfrecible = {
@@ -23,7 +24,7 @@ export async function cargarCatalogo(
   const [productos, categorias] = await Promise.all([
     admin
       .from("products")
-      .select("id, name, slug, price")
+      .select("id, name, slug, price, promo_price, promo_starts_at, promo_ends_at")
       .eq("is_active", true)
       .eq("catalog_visible", true)
       .eq("fulfillment_type", "digital")
@@ -34,7 +35,7 @@ export async function cargarCatalogo(
   ]);
   if (productos.error || categorias.error) throw new Error("catalog_unavailable");
 
-  const filas = (productos.data ?? []) as { id: string; name: string; slug: string; price: number }[];
+  const filas = (productos.data ?? []) as { id: string; name: string; slug: string; price: number; promo_price?: number; promo_starts_at?: string; promo_ends_at?: string }[];
   const ids = filas.map((p) => p.id);
   let habilitados = new Set<string>();
   if (ids.length) {
@@ -55,7 +56,7 @@ export async function cargarCatalogo(
       .map((p) => ({
         id: p.id,
         name: p.name,
-        priceFormatted: formatPrice(Number(p.price)),
+        priceFormatted: formatPrice(precioVigente(p)),
         url: buildTrackedOfferUrl(`${sitio}/comprar/${p.slug}`, opts.trackingSrc, opts.trackingToken),
       })),
   };

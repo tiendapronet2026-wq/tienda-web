@@ -83,19 +83,15 @@ describe("resolveDigitalAccessForEntitlement", () => {
             select: () => ({
               eq: () => ({
                 eq: () => ({
-                  order: () => ({
-                    limit: () => ({
-                      maybeSingle: async () => ({
-                        data: {
+                  order: async () => ({
+                        data: [{
                           label: "Pack",
                           external_resource_id: "SECRET_FOLDER_ID",
                           active: true,
                           provider: "google_drive",
-                        },
+                        }],
                         error: null,
                       }),
-                    }),
-                  }),
                 }),
               }),
             }),
@@ -116,8 +112,9 @@ describe("resolveDigitalAccessForEntitlement", () => {
   it("archivo privado: firma un enlace temporal y no usa Drive", async () => {
     const chain = (data: unknown) => {
       const q: Record<string, unknown> = {};
-      for (const m of ["select", "eq", "order", "limit"]) q[m] = () => q;
+      for (const m of ["select", "eq"]) q[m] = () => q;
       q.maybeSingle = async () => ({ data, error: null });
+      q.order = async () => ({ data: [data], error: null });
       return q;
     };
     const firmas: unknown[][] = [];
@@ -139,7 +136,7 @@ describe("resolveDigitalAccessForEntitlement", () => {
     };
 
     const r = await resolveDigitalAccessForEntitlement(admin as never, "e1", "user-a");
-    expect(r).toEqual({ ok: true, label: "Kit", accessUrl: "https://ejemplo.test/firmado" });
+    expect(r).toMatchObject({ ok: true, label: "Kit", accessUrl: "https://ejemplo.test/firmado", files: [{ label: "Kit" }] });
     expect(firmas).toEqual([["entregas", "kit/kit.zip", 300, { download: true }]]);
   });
 });

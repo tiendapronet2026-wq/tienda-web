@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CartLine } from "@/lib/checkout/place-order";
+import { precioVigente } from "@/lib/productos/ficha";
 
 type CatalogProduct = {
   id: string;
@@ -10,6 +11,9 @@ type CatalogProduct = {
   track_stock: boolean;
   is_active: boolean;
   fulfillment_type: string;
+  promo_price?: number | null;
+  promo_starts_at?: string | null;
+  promo_ends_at?: string | null;
 };
 
 /** Precios y fulfillment siempre desde catálogo server-side (no confiar en snapshot del cliente). */
@@ -31,7 +35,7 @@ export async function reloadCartLinesFromCatalog(
 
   const { data: products, error } = await admin
     .from("products")
-    .select("id, name, sku, price, stock, track_stock, is_active, fulfillment_type")
+    .select("id, name, sku, price, stock, track_stock, is_active, fulfillment_type, promo_price, promo_starts_at, promo_ends_at")
     .in("id", productIds);
 
   if (error || !products?.length) {
@@ -39,7 +43,7 @@ export async function reloadCartLinesFromCatalog(
   }
 
   const byId = new Map(
-    (products as CatalogProduct[]).map((p) => [p.id, { ...p, price: Number(p.price) }]),
+    (products as CatalogProduct[]).map((p) => [p.id, { ...p, price: precioVigente(p) }]),
   );
 
   return lines.map((line) => {

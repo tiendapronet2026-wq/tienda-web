@@ -31,6 +31,17 @@ export type Product = {
   image_url: string | null;
   created_at: string;
   updated_at: string;
+  status: "borrador" | "revision" | "autorizado" | "publicado" | "pausado" | "archivado";
+  product_type: "digital" | "physical" | "mixed" | "pack";
+  catalog_visible: boolean;
+  brand: string | null;
+  subcategory: string | null;
+  tags: string[];
+  promo_price: number | null;
+  promo_starts_at: string | null;
+  promo_ends_at: string | null;
+  commerce: Record<string, unknown>;
+  attributes: Record<string, unknown>;
   categories?: Category | null;
 };
 
