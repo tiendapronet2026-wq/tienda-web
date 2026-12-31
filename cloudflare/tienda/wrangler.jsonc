@@ -1,0 +1,14 @@
+{
+  "name": "tienda-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // Datos públicos: los mismos que recibe el navegador. Los secretos no van en el repositorio.
+  "vars": {
+    "TIENDAPRO_PLATFORM_DB": "1",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://dnptsudsxrcamtxfiszh.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_2mPjWlgtUYVjB8LDC1eg9A_Edk1PdC9"
+  }
+}
