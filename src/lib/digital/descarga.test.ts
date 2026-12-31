@@ -2,7 +2,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import descargador, { leerPase as leerEnWorker } from "../../../cloudflare/descargas/worker.js";
 import { enlaceProtegido } from "./descarga";
-import { archivosDeCarpeta } from "./drive";
+import { archivosDeCarpeta, tokenDrive } from "./drive";
 import { crearPase, leerPase } from "./ticket";
 
 const CLAVE = "clave-de-prueba-clave-de-prueba-32";
@@ -59,6 +59,22 @@ describe("Drive protegido", () => {
   it("no entrega un archivo que cambió", async () => {
     conectar("b".repeat(64));
     expect(await enlaceProtegido("abc", "curso.zip", "a".repeat(64))).toBeNull();
+  });
+
+  it("se conecta sin claves con la identidad de Vercel", async () => {
+    conectar();
+    vi.stubEnv("GOOGLE_DRIVE_CREDENTIAL", "");
+    vi.stubEnv("GCP_SERVICE_ACCOUNT", "lector@ejemplo.invalid");
+    vi.stubEnv("GCP_WORKLOAD_PROVIDER", "projects/123/locations/global/workloadIdentityPools/vercel/providers/vercel");
+    vi.stubEnv("VERCEL_OIDC_TOKEN", "identidad-de-prueba");
+    const pedidos: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      pedidos.push(url);
+      if (url.includes("sts.googleapis")) return Response.json({ access_token: "federado" });
+      return Response.json({ accessToken: "de-la-cuenta", expireTime: new Date(Date.now() + 3600_000).toISOString() });
+    }));
+    expect(await tokenDrive(true)).toBe("de-la-cuenta");
+    expect(pedidos[1]).toContain("generateAccessToken");
   });
 
   it("recorre subcarpetas y omite documentos nativos", async () => {

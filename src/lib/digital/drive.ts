@@ -8,8 +8,18 @@ const CAMPOS = "id,name,mimeType,size,sha256Checksum";
 
 export type ArchivoDrive = { id: string; name: string; mimeType: string; size: number | null; sha256: string | null };
 
-/** La clave JSON de la cuenta de servicio, tal cual o en base64. Sin ella, Drive no está conectado. */
-export function credencialDrive(): { client_email: string; private_key: string } | null {
+export type CredencialDrive = { client_email: string } & ({ private_key: string } | { proveedor: string });
+
+const PROVEEDOR = /^projects\/\d+\/locations\/global\/workloadIdentityPools\/[\w-]+\/providers\/[\w-]+$/;
+
+/**
+ * Sin claves (preferido): federación de identidad entre Vercel y Google, con dos datos que no son
+ * secretos. Alternativa: la clave JSON de la cuenta de servicio. Sin ninguna, Drive no está conectado.
+ */
+export function credencialDrive(): CredencialDrive | null {
+  const correo = process.env.GCP_SERVICE_ACCOUNT?.trim();
+  const proveedor = process.env.GCP_WORKLOAD_PROVIDER?.trim();
+  if (correo && proveedor && PROVEEDOR.test(proveedor)) return { client_email: correo, proveedor };
   const crudo = process.env.GOOGLE_DRIVE_CREDENTIAL?.trim();
   if (!crudo) return null;
   try {
@@ -22,24 +32,65 @@ export function credencialDrive(): { client_email: string; private_key: string }
 
 let guardado: { token: string; vence: number; de: string } | null = null;
 
+/** El identificador firmado que Vercel pone en cada pedido a una función. */
+async function identidadVercel(): Promise<string> {
+  let t: string | null | undefined;
+  try {
+    t = (await (await import("next/headers")).headers()).get("x-vercel-oidc-token");
+  } catch {
+    t = null; // fuera de un pedido
+  }
+  t ||= process.env.VERCEL_OIDC_TOKEN;
+  if (!t) throw new Error("Vercel no envió la identidad del proyecto");
+  return t;
+}
+
+async function google<T>(url: string, init: RequestInit): Promise<T> {
+  const r = await fetch(url, { ...init, method: "POST", cache: "no-store" });
+  if (!r.ok) throw new Error(`Google no aceptó la identidad (${r.status})`);
+  return (await r.json()) as T;
+}
+
+async function conFederacion(correo: string, proveedor: string) {
+  const sts = await google<{ access_token: string }>("https://sts.googleapis.com/v1/token", {
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      grantType: "urn:ietf:params:oauth:grant-type:token-exchange",
+      requestedTokenType: "urn:ietf:params:oauth:token-type:access_token",
+      subjectTokenType: "urn:ietf:params:oauth:token-type:jwt",
+      scope: "https://www.googleapis.com/auth/cloud-platform",
+      audience: `//iam.googleapis.com/${proveedor}`,
+      subjectToken: await identidadVercel(),
+    }),
+  });
+  // El permiso final es el de la cuenta de servicio, limitado a leer Drive.
+  const d = await google<{ accessToken: string; expireTime: string }>(
+    `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(correo)}:generateAccessToken`,
+    { headers: { Authorization: `Bearer ${sts.access_token}`, "Content-Type": "application/json" }, body: JSON.stringify({ scope: [ALCANCE], lifetime: "3600s" }) },
+  );
+  return { token: d.accessToken, vence: Math.floor(new Date(d.expireTime).getTime() / 1000) };
+}
+
+async function conClave(correo: string, clave: string) {
+  const ahora = Math.floor(Date.now() / 1000);
+  const parte = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+  const cuerpo = `${parte({ alg: "RS256", typ: "JWT" })}.${parte({ iss: correo, scope: ALCANCE, aud: "https://oauth2.googleapis.com/token", iat: ahora, exp: ahora + 3600 })}`;
+  const firma = createSign("RSA-SHA256").update(cuerpo).sign(clave, "base64url");
+  const d = await google<{ access_token: string; expires_in: number }>("https://oauth2.googleapis.com/token", {
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${cuerpo}.${firma}` }),
+  });
+  return { token: d.access_token, vence: ahora + d.expires_in };
+}
+
 /** Permiso temporal (1 h). `nuevo` pide uno recién emitido, para que dure lo máximo. */
 export async function tokenDrive(nuevo = false): Promise<string> {
   const c = credencialDrive();
   if (!c) throw new Error("Drive sin conectar");
   const ahora = Math.floor(Date.now() / 1000);
   if (!nuevo && guardado && guardado.de === c.client_email && guardado.vence > ahora + 300) return guardado.token;
-  const parte = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
-  const cuerpo = `${parte({ alg: "RS256", typ: "JWT" })}.${parte({ iss: c.client_email, scope: ALCANCE, aud: "https://oauth2.googleapis.com/token", iat: ahora, exp: ahora + 3600 })}`;
-  const firma = createSign("RSA-SHA256").update(cuerpo).sign(c.private_key, "base64url");
-  const r = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${cuerpo}.${firma}` }),
-    cache: "no-store",
-  });
-  if (!r.ok) throw new Error(`Google no aceptó la credencial (${r.status})`);
-  const d = (await r.json()) as { access_token: string; expires_in: number };
-  guardado = { token: d.access_token, vence: ahora + d.expires_in, de: c.client_email };
-  return d.access_token;
+  const d = "proveedor" in c ? await conFederacion(c.client_email, c.proveedor) : await conClave(c.client_email, c.private_key);
+  guardado = { ...d, de: c.client_email };
+  return d.token;
 }
 
 async function pedir<T>(ruta: string): Promise<T> {
