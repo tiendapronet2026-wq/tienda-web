@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { correrJornada, ordenDesdeHallazgo, pedirAlProfesional } from "@/app/actions/oficina";
+import { consultarEquipo, correrJornada, ordenDesdeHallazgo, pedirAlProfesional } from "@/app/actions/oficina";
 import { StatusPill } from "@/components/mm-control/StatusPill";
 import { Formulario } from "@/components/oficina/Formulario";
 import { Modal } from "@/components/oficina/Modal";
@@ -7,7 +7,7 @@ import { ListaTrabajo } from "@/components/oficina/Trabajo";
 import { caja, campo, Seccion, SinDatos, suave, Vacio } from "@/components/oficina/piezas";
 import { fechaHora } from "@/lib/crm/reglas";
 import { AUTONOMIA, nivelDe } from "@/lib/oficina/autonomia";
-import { cargarInforme, cargarOficina, cargarTrabajo } from "@/lib/oficina/datos";
+import { cargarIA, cargarInforme, cargarOficina, cargarTrabajo } from "@/lib/oficina/datos";
 import { EQUIPO, esRol, ROLES } from "@/lib/oficina/equipo";
 import { ESTADO_NOMBRE, estadoDe, type Estado } from "@/lib/oficina/revision";
 
@@ -16,14 +16,14 @@ const TONO: Record<Estado, "ok" | "warn" | "muted" | "read"> = {
 };
 
 export default async function OficinaPage() {
-  const [{ foto, hallazgos, ordenes, documentos }, trabajo, filas] = await Promise.all([cargarOficina(), cargarTrabajo(), cargarInforme()]);
+  const [{ foto, hallazgos, ordenes, documentos }, trabajo, filas, ia] = await Promise.all([cargarOficina(), cargarTrabajo(), cargarInforme(), cargarIA()]);
   const abiertas = new Set(ordenes.filter((o) => ["pending_approval", "approved"].includes(o.estado)).map((o) => o.titulo));
   const esperan = ordenes.filter((o) => o.estado === "pending_approval").length;
 
   return (
     <div className="space-y-10">
       {foto ? (
-        <Seccion titulo="Informe de hoy" bajada={`Reglas fijas sobre datos de la tienda, sin modelos pagos. Actualizado: ${fechaHora(foto.medido_en)}`}>
+        <Seccion titulo="Informe de hoy" bajada={`Cifras comprobadas de la tienda. Actualizado: ${fechaHora(foto.medido_en)}`}>
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#2a2f36] bg-[#2a2f36] lg:grid-cols-4">
             {[
               ["Consultas en 30 días", foto.consultas_30d],
@@ -77,7 +77,7 @@ export default async function OficinaPage() {
         </Seccion>
       )}
 
-      <Seccion titulo="Trabajo hecho" bajada="Las jornadas corren solas cada diez minutos en la nube, con la computadora apagada. Usan los datos de la tienda, sin modelos pagos.">
+      <Seccion titulo="Trabajo hecho" bajada="Las jornadas corren solas cada diez minutos en la nube. Las comprobaciones salen de los datos de la tienda; los borradores los redacta la IA gratuita.">
         <Formulario accion={correrJornada} boton="Correr ahora" discreto />
         <div className={`${caja} mt-3 px-4`}>
           {trabajo.length ? <ListaTrabajo trabajo={trabajo.slice(0, 15)} conProducto /> : <p className={`py-4 text-sm ${suave}`}>Todavía no corrió ninguna jornada.</p>}
@@ -103,6 +103,30 @@ export default async function OficinaPage() {
           </div>
         </Seccion>
       )}
+
+      <Seccion titulo="Hablar con el equipo" bajada={ia.activa ? `IA gratuita de Cloudflare. Pedidos de hoy: ${ia.hoy} de ${ia.limite}. Proponen y redactan; no cambian precios, cobran ni publican.` : "La IA todavía no está activa."}>
+        <Formulario accion={consultarEquipo} boton="Preguntar">
+          <label className="block text-sm">Con quién
+            <select name="rol" className={campo}>
+              <option value="direccion">FARO · Dirección General</option>
+              {ROLES.map((r) => <option key={r} value={r}>{EQUIPO[r].nombre}</option>)}
+            </select>
+          </label>
+          <label className="block text-sm">Pregunta o encargo<textarea name="pregunta" rows={3} maxLength={1500} required className={campo} /></label>
+        </Formulario>
+        {ia.pedidos.length > 0 && (
+          <ul className={`${caja} mt-4 divide-y divide-[#2a2f36] text-sm`}>
+            {ia.pedidos.map((p) => (
+              <li key={p.id} className="p-4">
+                <p className="font-medium">{esRol(p.role) ? EQUIPO[p.role].nombre : "FARO"}<span className={`font-normal ${suave}`}>, {fechaHora(p.created_at)}</span></p>
+                <p className={`mt-1 line-clamp-2 ${suave}`}>{p.messages[p.messages.length - 1]?.content}</p>
+                <p className="mt-2 whitespace-pre-line">{p.result ?? (p.status === "error" ? "No respondió." : "En espera.")}</p>
+                {p.model && <p className={`mt-1 text-xs ${suave}`}>Modelo: {p.model}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Seccion>
 
       <Seccion titulo="Profesionales" bajada="Tocá uno para ver qué encontró, qué puede hacer y dejarle un pedido.">
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

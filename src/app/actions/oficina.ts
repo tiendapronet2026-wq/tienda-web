@@ -6,6 +6,7 @@ import { BRIDGE_PILOT_PROJECT_SLUG } from "@/lib/bridge/constants";
 import { appendBridgeTaskEvent, getBridgeAdminClient, loadBridgeProjectBySlug, loadBridgeTaskByIdForPanel, updateBridgeTask } from "@/lib/bridge/repository";
 import { requireControlOwner } from "@/lib/platform/control-owner-guard";
 import { createClient } from "@/lib/supabase/server";
+import { pedirIA, type MensajeIA } from "@/lib/ia";
 import { autorizar } from "@/lib/oficina/autonomia";
 import { cargarOficina } from "@/lib/oficina/datos";
 import { EQUIPO, esRol, type Rol } from "@/lib/oficina/equipo";
@@ -125,6 +126,12 @@ export async function convocarReunion(_: Resultado, form: FormData): Promise<Res
   if (!foto) return { error: "No hay datos para reunirse. Revisá la conexión con la base." };
   const participantes = convocar(`${tema} ${objetivo}`);
   const r = reunir(participantes, hallazgos);
+  // FARO redacta el cierre con IA a partir de lo comprobado; si no hay IA queda el cierre por reglas.
+  const cierre = await pedirIA({
+    rol: "faro", proposito: "reunion",
+    mensajes: [{ role: "user", content: `Cerrá esta reunión. Tema: ${tema}\nObjetivo: ${objetivo}\nAportes comprobados: ${JSON.stringify(r.aportes).slice(0, 1200)}\nDecí la conclusión y quién hace qué.` }],
+  });
+  if (cierre.ok) r.conclusion = cierre.texto.slice(0, 1500);
   const { error } = await db.from("office_meetings").insert({
     topic: tema, topic_key: clave, objective: objetivo, participants: participantes, contributions: r.aportes, conclusion: r.conclusion, status: r.estado, created_by: acceso.userId,
   });
@@ -165,4 +172,23 @@ export async function decidirDocumento(_: Resultado, form: FormData): Promise<Re
   if (error || !data?.length) return { error: GENERICO };
   refrescar();
   return { ok: "Guardado." };
+}
+
+const AVISO = { apagada: "La IA está apagada.", cuota: "Se llegó al cupo gratuito de hoy. Probá mañana.", error: "La IA no respondió. Probá de nuevo." };
+
+/** Conversación con FARO o con un profesional, con su historial reciente. */
+export async function consultarEquipo(_: Resultado, form: FormData): Promise<Resultado> {
+  const acceso = await requireControlOperator();
+  if (!acceso.ok) return { error: acceso.error };
+  const rol = texto(form, "rol", 20);
+  const pregunta = texto(form, "pregunta", 1500);
+  if (rol !== "direccion" && !esRol(rol)) return { error: "Elegí con quién hablar." };
+  if (pregunta.length < 3) return { error: "Escribí tu pregunta." };
+  const { data } = await (await createClient()).from("ai_jobs").select("messages, result")
+    .eq("role", rol).eq("purpose", "consulta").eq("status", "hecho").order("created_at", { ascending: false }).limit(3);
+  const historia: MensajeIA[] = ((data ?? []) as { messages: MensajeIA[]; result: string }[]).reverse()
+    .flatMap((j) => [j.messages[j.messages.length - 1], { role: "assistant" as const, content: j.result }]);
+  const r = await pedirIA({ rol, mensajes: [...historia, { role: "user", content: pregunta }] });
+  refrescar();
+  return r.ok ? { ok: "Respondido. La respuesta está abajo." } : { error: AVISO[r.motivo] };
 }
