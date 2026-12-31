@@ -32,7 +32,7 @@ export default async function CasaLeonProjectPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/control/mm/proyectos" className="text-sm text-amber-400 hover:underline">← Proyectos</Link>
+        <Link href="/control/mm/proyectos" className="text-sm text-warning hover:underline">← Proyectos</Link>
         <h2 className="mt-2 text-2xl font-semibold">Casa León</h2>
         <CasaLeonProjectHeader
           projectStatus={status}
@@ -41,33 +41,33 @@ export default async function CasaLeonProjectPage() {
         />
       </div>
 
-      <nav className="flex gap-2 border-b border-[#2a2f36] pb-2">
+      <nav className="flex gap-2 border-b border-border pb-2">
         {tabs.map((t) => (
-          <Link key={t.href} href={t.href} className="rounded px-3 py-1.5 text-sm text-[#a8b0bc] hover:bg-[#1a1e24]">
+          <Link key={t.href} href={t.href} className="rounded px-3 py-1.5 text-sm text-text-secondary hover:bg-surface-muted">
             {t.label}
           </Link>
         ))}
       </nav>
 
-      <section className="rounded-lg border border-[#2a2f36] bg-[#14181d] p-5 text-sm text-[#a8b0bc]">
+      <section className="rounded-lg border border-border bg-surface p-5 text-sm text-text-secondary">
         {!isActive ? (
-          <p className="text-[#f3f0e8]">
+          <p className="text-foreground">
             Casa León aún no está listo para operar. Revisá el diagnóstico técnico
             {activationProgress && !activationProgress.met
               ? ` (${activationProgress.passed} de ${activationProgress.total} requisitos obligatorios).`
               : "."}
           </p>
         ) : (
-          <p className="text-[#f3f0e8]">
+          <p className="text-foreground">
             Podés consultar ventas, operación e inteligencia agregada en solo lectura. La IA generativa con razonamiento
             en vivo sigue desactivada por política de costos.
           </p>
         )}
         <div className="mt-4 flex flex-wrap gap-4">
-          <Link href="/control/mm/proyectos/casa-leon/inteligencia" className="font-medium text-amber-400">
+          <Link href="/control/mm/proyectos/casa-leon/inteligencia" className="font-medium text-warning">
             Ver inteligencia →
           </Link>
-          <Link href="/control/mm/proyectos/casa-leon/diagnostico" className="font-medium text-amber-400">
+          <Link href="/control/mm/proyectos/casa-leon/diagnostico" className="font-medium text-warning">
             Diagnóstico técnico →
           </Link>
         </div>

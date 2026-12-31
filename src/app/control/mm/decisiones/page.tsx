@@ -76,7 +76,7 @@ export default async function DecisionesPage() {
 
       {cerradas.length > 0 && (
         <Seccion titulo="Historial">
-          <ul className={`${caja} divide-y divide-[#2a2f36] text-sm`}>
+          <ul className={`${caja} divide-y divide-border text-sm`}>
             {cerradas.map((o) => (
               <li key={o.id} className="p-4">
                 <p>{o.titulo}</p>

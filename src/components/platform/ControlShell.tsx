@@ -3,16 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+// Proyectos, solicitudes, agentes e informes no tienen datos reales: la ruta se conserva, fuera del menú.
 const nav = [
+  { href: "/admin", label: "Tienda", icon: "⌂" },
   { href: "/control", label: "Inicio", icon: "◉" },
   { href: "/control/mm/oficina", label: "FARO", icon: "◈" },
+  { href: "/control/tareas", label: "Tareas", icon: "☑" },
   { href: "/control/instalaciones", label: "Instalaciones", icon: "⬡" },
   { href: "/control/clientes", label: "Clientes", icon: "◎" },
-  { href: "/control/proyectos", label: "Proyectos", icon: "▣" },
-  { href: "/control/solicitudes", label: "Solicitudes", icon: "✉" },
-  { href: "/control/tareas", label: "Tareas", icon: "☑" },
-  { href: "/control/agentes", label: "Agentes", icon: "⚡" },
-  { href: "/control/informes", label: "Informes", icon: "▤" },
   { href: "/control/versiones", label: "Versiones", icon: "⌁" },
   { href: "/control/despliegues", label: "Despliegues", icon: "⛅" },
   { href: "/control/configuracion", label: "Configuración", icon: "⚙" },

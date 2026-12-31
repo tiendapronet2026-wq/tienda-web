@@ -11,18 +11,18 @@ export default function CasaLeonIntelligencePage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/control/mm/proyectos/casa-leon" className="text-sm text-amber-400 hover:underline">
+        <Link href="/control/mm/proyectos/casa-leon" className="text-sm text-warning hover:underline">
           ← Casa León
         </Link>
         <h2 className="mt-2 text-2xl font-semibold">Inteligencia operativa</h2>
-        <p className="mt-1 text-sm text-[#a8b0bc]">
+        <p className="mt-1 text-sm text-text-secondary">
           Snapshot agregado vía M&M (READ/ANALYZE, sin PII, costo $0).
         </p>
       </div>
 
-      <nav className="flex gap-2 border-b border-[#2a2f36] pb-2">
+      <nav className="flex gap-2 border-b border-border pb-2">
         {tabs.map((t) => (
-          <Link key={t.href} href={t.href} className="rounded px-3 py-1.5 text-sm text-[#a8b0bc] hover:bg-[#1a1e24]">
+          <Link key={t.href} href={t.href} className="rounded px-3 py-1.5 text-sm text-text-secondary hover:bg-surface-muted">
             {t.label}
           </Link>
         ))}

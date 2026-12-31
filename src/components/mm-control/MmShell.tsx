@@ -26,16 +26,16 @@ export function MmShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="mm-control -mx-4 min-h-[calc(100vh-8rem)] bg-[#0f1114] text-[#f3f0e8] sm:-mx-6 lg:-mx-8">
-      <div className="border-b border-[#2a2f36] px-4 py-4 sm:px-6 lg:px-8">
+    <div className="mm-control -mx-4 min-h-[calc(100vh-8rem)] bg-background text-foreground sm:-mx-6 lg:-mx-8">
+      <div className="border-b border-border px-4 py-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <p className="text-xs font-medium uppercase tracking-widest text-amber-500/90">FARO · Dirección General de Tienda Pro</p>
-            <h1 className="text-lg font-semibold text-[#f3f0e8]">Centro de Control</h1>
+            <p className="text-xs font-medium uppercase tracking-widest text-warning">FARO · Dirección General de Tienda Pro</p>
+            <h1 className="text-lg font-semibold text-foreground">Centro de Control</h1>
           </div>
           <div className="flex flex-wrap gap-2 text-xs">
-            <span className="rounded border border-[#2a2f36] px-2 py-1 text-[#a8b0bc]">Producción</span>
-            <span className="rounded border border-emerald-900/50 bg-emerald-950/40 px-2 py-1 text-emerald-400">
+            <span className="rounded border border-border px-2 py-1 text-text-secondary">Producción</span>
+            <span className="rounded border border-success/30 bg-success-soft px-2 py-1 text-success">
               USD 0
             </span>
           </div>
@@ -51,8 +51,8 @@ export function MmShell({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 className={`whitespace-nowrap rounded-md px-3 py-2 text-sm transition ${
                   active
-                    ? "bg-amber-500/15 text-amber-200"
-                    : "text-[#a8b0bc] hover:bg-[#1a1e24] hover:text-[#f3f0e8]"
+                    ? "bg-brand-soft text-brand"
+                    : "text-text-secondary hover:bg-surface-muted hover:text-foreground"
                 }`}
               >
                 {item.label}

@@ -59,6 +59,7 @@
     "20261231500000_tiendapro_fidelizacion.sql": "b41fc049c25b374068b39be207ad9a79cbae8ac6413ef2f349f35ca08dee78ab",
     "20261231800000_tiendapro_pagos_devoluciones.sql": "724ad08aaeb3176f31e5adf3de2305785fd0850f0fe1db40f804664d96b42c24",
     "20261231900000_tiendapro_ia_clientes.sql": "6ea0117ca3b8e42ba197d948f569092f11dc8c94b5431635cfb28e053f075697",
-    "20261231950000_tiendapro_ia_identidad.sql": "2f8a4086866b6e9be1ce77f1372af98a2d552c4c1a12af697a7ba5e9d750a0ae"
+    "20261231950000_tiendapro_ia_identidad.sql": "2f8a4086866b6e9be1ce77f1372af98a2d552c4c1a12af697a7ba5e9d750a0ae",
+    "20261231960000_tiendapro_carlos.sql": "cf70a0d51ddf89beaa82070a4a254b90c43a3a0d0ac1c92a8602aa3c177aee83"
   }
 }

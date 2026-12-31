@@ -6,7 +6,7 @@ export type MensajeIA = { role: "user" | "assistant"; content: string };
 export type RespuestaIA = { ok: true; texto: string } | { ok: false; motivo: "apagada" | "cuota" | "error" };
 
 const ROLES_POR_NOMBRE: Record<string, string> = {
-  faro: "direccion", lu: "ventas", mati: "operaciones", vigia: "seguridad", nico: "creativo", sofi: "estrategia",
+  faro: "direccion", lu: "ventas", mati: "operaciones", carlos: "seguridad", nico: "creativo", sofi: "estrategia",
   vale: "redes", juli: "publicidad", vicky: "finanzas", tomi: "tecnologia", caro: "personas",
 };
 

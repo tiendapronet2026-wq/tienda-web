@@ -24,14 +24,14 @@ export default async function OficinaPage() {
     <div className="space-y-10">
       {foto ? (
         <Seccion titulo="Informe de hoy" bajada={`Cifras comprobadas de la tienda. Actualizado: ${fechaHora(foto.medido_en)}`}>
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#2a2f36] bg-[#2a2f36] lg:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-4">
             {[
               ["Consultas en 30 días", foto.consultas_30d],
               ["Ventas en 30 días", foto.ventas_30d],
               ["Cobrado en 30 días", Number(foto.cobrado_30d).toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 })],
               ["Productos a la venta", foto.digitales_activos],
             ].map(([nombre, valor]) => (
-              <div key={nombre} className="bg-[#14181d] p-4">
+              <div key={nombre} className="bg-surface p-4">
                 <dt className={`text-sm ${suave}`}>{nombre}</dt>
                 <dd className="mt-1 text-2xl font-semibold tabular-nums">{valor}</dd>
               </div>
@@ -45,18 +45,18 @@ export default async function OficinaPage() {
       {foto && (
         <Seccion titulo="Para resolver" bajada="Cada punto sale de un dato comprobado. Al crear una orden, pasa a tu mesa de decisiones.">
           {esperan > 0 && (
-            <Link href="/control/mm/decisiones" className="mb-4 inline-flex min-h-11 items-center font-semibold text-amber-300 hover:underline">
+            <Link href="/control/mm/decisiones" className="mb-4 inline-flex min-h-11 items-center font-semibold text-warning hover:underline">
               {esperan === 1 ? "1 orden espera tu decisión" : `${esperan} órdenes esperan tu decisión`}
             </Link>
           )}
           {hallazgos.length ? (
-            <ul className={`${caja} divide-y divide-[#2a2f36]`}>
+            <ul className={`${caja} divide-y divide-border`}>
               {hallazgos.map((h) => (
                 <li key={h.clave} className="grid gap-3 p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
                   <div className="min-w-0">
                     <p className="font-medium">{h.diagnostico}</p>
                     <p className={`mt-1 text-sm ${suave}`}>{h.accion}.</p>
-                    <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#a8b0bc]">
+                    <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-text-secondary">
                       <StatusPill label={`Prioridad ${h.prioridad}`} tone={h.prioridad === "alta" ? "err" : h.prioridad === "media" ? "warn" : "muted"} />
                       {EQUIPO[h.rol].nombre}. {h.evidencia}.
                     </p>
@@ -91,7 +91,7 @@ export default async function OficinaPage() {
               <thead className={suave}>
                 <tr>{["Profesional", "Hoy", "7 días", "30 días", "Esperan"].map((c) => <th key={c} scope="col" className="p-3 font-medium">{c}</th>)}</tr>
               </thead>
-              <tbody className="divide-y divide-[#2a2f36]">
+              <tbody className="divide-y divide-border">
                 {filas.map((x) => (
                   <tr key={x.role}>
                     <th scope="row" className="p-3 font-medium">{esRol(x.role) ? EQUIPO[x.role].nombre : x.role}</th>
@@ -115,7 +115,7 @@ export default async function OficinaPage() {
           <label className="block text-sm">Pregunta o encargo<textarea name="pregunta" rows={3} maxLength={1500} required className={campo} /></label>
         </Formulario>
         {ia.pedidos.length > 0 && (
-          <ul className={`${caja} mt-4 divide-y divide-[#2a2f36] text-sm`}>
+          <ul className={`${caja} mt-4 divide-y divide-border text-sm`}>
             {ia.pedidos.map((p) => (
               <li key={p.id} className="p-4">
                 <p className="font-medium">{esRol(p.role) ? EQUIPO[p.role].nombre : "FARO"}<span className={`font-normal ${suave}`}>, {fechaHora(p.created_at)}</span></p>
@@ -144,7 +144,7 @@ export default async function OficinaPage() {
                 <Modal
                   titulo={p.nombre}
                   disparador={
-                    <span className={`${caja} flex h-full flex-col gap-3 p-4 transition-colors hover:border-amber-500/60`}>
+                    <span className={`${caja} flex h-full flex-col gap-3 p-4 transition-colors hover:border-brand`}>
                       <span className="flex items-start justify-between gap-3">
                         <span className="font-semibold">{p.nombre}</span>
                         <StatusPill label={ESTADO_NOMBRE[estado]} tone={TONO[estado]} />
@@ -166,10 +166,10 @@ export default async function OficinaPage() {
                         <h3 className="font-semibold">Conversación de trabajo</h3>
                         <ul className="mt-2 space-y-2">
                           {suyas.map((o) => (
-                            <li key={o.id} className="rounded-md bg-[#0f1114] p-3">
+                            <li key={o.id} className="rounded-md bg-background p-3">
                               <p>{o.titulo}</p>
                               <p className={`mt-1 text-xs ${suave}`}>{ORDEN_ESTADO[o.estado] ?? o.estado}, {fechaHora(o.creada)}</p>
-                              {o.resultado && <p className="mt-2 border-l-2 border-emerald-700 pl-3">{o.resultado}</p>}
+                              {o.resultado && <p className="mt-2 border-l-2 border-success/30 pl-3">{o.resultado}</p>}
                             </li>
                           ))}
                         </ul>

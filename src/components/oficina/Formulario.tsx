@@ -14,12 +14,12 @@ export function Formulario({ accion, boton, children, discreto = false }: { acci
         <button
           disabled={pendiente}
           className={`min-h-11 rounded-md px-4 text-sm font-semibold transition-colors disabled:opacity-60 ${
-            discreto ? "border border-[#3a4049] text-[#f3f0e8] hover:border-amber-500/70" : "bg-amber-400 text-[#16130a] hover:bg-amber-300"
+            discreto ? "border border-border-strong text-foreground hover:border-brand" : "bg-brand text-white hover:bg-brand-hover"
           }`}
         >
           {pendiente ? "Guardando…" : boton}
         </button>
-        <p role="status" className={`text-sm ${r.error ? "text-red-300" : "text-emerald-300"}`}>{r.error ?? r.ok}</p>
+        <p role="status" className={`text-sm ${r.error ? "text-error" : "text-success"}`}>{r.error ?? r.ok}</p>
       </div>
     </form>
   );

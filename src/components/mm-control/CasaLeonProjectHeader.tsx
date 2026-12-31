@@ -42,8 +42,8 @@ export function CasaLeonProjectHeader({ projectStatus, connectionStatus, operati
     <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2 lg:max-w-xl">
       {rows.map((row) => (
         <div key={row.label} className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
-          <dt className="text-[#8a919c]">{row.label}:</dt>
-          <dd className="font-medium text-[#f3f0e8]">{row.value}</dd>
+          <dt className="text-muted">{row.label}:</dt>
+          <dd className="font-medium text-foreground">{row.value}</dd>
         </div>
       ))}
     </dl>

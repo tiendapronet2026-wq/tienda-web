@@ -90,7 +90,7 @@ export function CasaLeonDiagnosticsPanel({ initial }: { initial: Diagnostics | n
 
   if (!data) {
     return (
-      <p className="text-sm text-[#a8b0bc]">
+      <p className="text-sm text-text-secondary">
         Puente M&M no configurado o sin respuesta. Configurá{" "}
         <code className="text-xs">MM_TIENDAPRO_CONTROL_BRIDGE_SECRET</code> en servidor.
       </p>
@@ -117,13 +117,13 @@ export function CasaLeonDiagnosticsPanel({ initial }: { initial: Diagnostics | n
       <div className="flex flex-wrap items-center gap-3">
         <StatusPill label={data.project_status} tone={isActive ? "ok" : "warn"} />
         <StatusPill label="Solo lectura" tone="read" />
-        <span className="text-sm text-[#a8b0bc]">
+        <span className="text-sm text-text-secondary">
           Diagnóstico técnico: {diagnostic.passed}/{diagnostic.total} checks
         </span>
         {isActive ? (
-          <span className="text-sm text-emerald-300/90">Proyecto activo en producción</span>
+          <span className="text-sm text-success">Proyecto activo en producción</span>
         ) : (
-          <span className="text-sm text-amber-200/90">
+          <span className="text-sm text-warning">
             Activación pendiente
             {data.activation_progress
               ? ` (${data.activation_progress.passed}/${data.activation_progress.total} requisitos)`
@@ -133,8 +133,8 @@ export function CasaLeonDiagnosticsPanel({ initial }: { initial: Diagnostics | n
       </div>
 
       {envSlug ? (
-        <p className="rounded-md border border-[#2a2f36] bg-[#1a1e24] px-3 py-2 text-xs text-[#a8b0bc]">
-          <span className="text-[#f3f0e8]">Registro M&M: {envSlug}</span>
+        <p className="rounded-md border border-border bg-surface-muted px-3 py-2 text-xs text-text-secondary">
+          <span className="text-foreground">Registro M&M: {envSlug}</span>
           {envNote ? <> — {envNote}</> : null}
         </p>
       ) : null}
@@ -142,13 +142,13 @@ export function CasaLeonDiagnosticsPanel({ initial }: { initial: Diagnostics | n
       <div className="space-y-4">
         {checksBySection.map(({ section, rows }) => (
           <section key={section}>
-            <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-[#8a919c]">
+            <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">
               {DIAGNOSTIC_SECTION_HEADINGS[section as DiagnosticSectionId]}
             </h3>
-            <ul className="divide-y divide-[#2a2f36] rounded-lg border border-[#2a2f36]">
+            <ul className="divide-y divide-border rounded-lg border border-border">
               {rows.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-                  <span className="text-[#f3f0e8]">{c.label}</span>
+                  <span className="text-foreground">{c.label}</span>
                   <StatusPill label={c.pass ? "OK" : "PENDIENTE"} tone={c.pass ? "ok" : "warn"} />
                 </li>
               ))}
@@ -162,7 +162,7 @@ export function CasaLeonDiagnosticsPanel({ initial }: { initial: Diagnostics | n
           type="button"
           disabled={!!busy}
           onClick={() => runTool("system_health")}
-          className="rounded-md bg-amber-500/20 px-3 py-2 text-sm text-amber-100 hover:bg-amber-500/30 disabled:opacity-50"
+          className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning hover:bg-surface-muted disabled:opacity-50"
         >
           Ejecutar system.health
         </button>
@@ -170,7 +170,7 @@ export function CasaLeonDiagnosticsPanel({ initial }: { initial: Diagnostics | n
           type="button"
           disabled={!!busy}
           onClick={() => runTool("operations_summary")}
-          className="rounded-md bg-amber-500/20 px-3 py-2 text-sm text-amber-100 hover:bg-amber-500/30 disabled:opacity-50"
+          className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning hover:bg-surface-muted disabled:opacity-50"
         >
           Ejecutar operations.summary
         </button>
@@ -178,7 +178,7 @@ export function CasaLeonDiagnosticsPanel({ initial }: { initial: Diagnostics | n
           type="button"
           disabled={!!busy}
           onClick={() => runTool("tables_status")}
-          className="rounded-md bg-amber-500/20 px-3 py-2 text-sm text-amber-100 hover:bg-amber-500/30 disabled:opacity-50"
+          className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning hover:bg-surface-muted disabled:opacity-50"
         >
           Ejecutar tables.status
         </button>
@@ -186,7 +186,7 @@ export function CasaLeonDiagnosticsPanel({ initial }: { initial: Diagnostics | n
           type="button"
           disabled={!!busy}
           onClick={runGeli}
-          className="rounded-md border border-[#2a2f36] px-3 py-2 text-sm hover:bg-[#1a1e24] disabled:opacity-50"
+          className="rounded-md border border-border px-3 py-2 text-sm hover:bg-surface-muted disabled:opacity-50"
         >
           Probar Geli → M&M
         </button>
@@ -195,17 +195,17 @@ export function CasaLeonDiagnosticsPanel({ initial }: { initial: Diagnostics | n
             type="button"
             disabled={!!busy || !ready}
             onClick={promote}
-            className="rounded-md border border-emerald-800/50 px-3 py-2 text-sm text-emerald-200 hover:bg-emerald-950/40 disabled:opacity-40"
+            className="rounded-md border border-success/30 px-3 py-2 text-sm text-success hover:bg-surface-muted disabled:opacity-40"
           >
             Promover a ACTIVE
           </button>
         ) : null}
       </div>
 
-      {error ? <p className="text-sm text-red-300">Error: {error}</p> : null}
+      {error ? <p className="text-sm text-error">Error: {error}</p> : null}
       {detail ? (
-        <details className="rounded border border-[#2a2f36] bg-[#1a1e24] p-3 text-xs text-[#a8b0bc]">
-          <summary className="cursor-pointer text-[#f3f0e8]">Ver detalle técnico</summary>
+        <details className="rounded border border-border bg-surface-muted p-3 text-xs text-text-secondary">
+          <summary className="cursor-pointer text-foreground">Ver detalle técnico</summary>
           <pre className="mt-2 overflow-x-auto whitespace-pre-wrap">{JSON.stringify(detail, null, 2)}</pre>
         </details>
       ) : null}

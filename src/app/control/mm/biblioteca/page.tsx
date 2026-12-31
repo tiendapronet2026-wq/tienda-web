@@ -10,7 +10,7 @@ const area = (r: string) => (esRol(r) ? EQUIPO[r].nombre : r);
 function Ficha({ d }: { d: Documento }) {
   return (
     <>
-      <p className="font-medium">{d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer" className="underline decoration-[#3a4049] underline-offset-4 hover:text-amber-200">{d.title}</a> : d.title}</p>
+      <p className="font-medium">{d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer" className="underline decoration-border-strong underline-offset-4 hover:text-brand">{d.title}</a> : d.title}</p>
       <p className={`mt-1 whitespace-pre-wrap text-sm ${suave}`}>{d.summary}</p>
       <p className={`mt-1 text-xs ${suave}`}>{area(d.role)}</p>
     </>
@@ -24,15 +24,15 @@ export default async function BibliotecaPage() {
   return (
     <div className="space-y-10">
       <Seccion titulo="Procedimientos y fuentes" bajada="Lo que el equipo consulta antes de proponer algo. Solo aparece lo aprobado.">
-        {resto.length ? <ul className={`${caja} divide-y divide-[#2a2f36]`}>{resto.map((d) => <li key={d.id} className="p-4"><Ficha d={d} /></li>)}</ul> : <Vacio>La biblioteca está vacía.</Vacio>}
+        {resto.length ? <ul className={`${caja} divide-y divide-border`}>{resto.map((d) => <li key={d.id} className="p-4"><Ficha d={d} /></li>)}</ul> : <Vacio>La biblioteca está vacía.</Vacio>}
       </Seccion>
       <Seccion titulo="Universidad" bajada="Formación gratuita por especialidad. Se da por cumplida cuando queda escrito qué se incorporó. No amplía permisos.">
         {cursos.length ? (
-          <ul className={`${caja} divide-y divide-[#2a2f36]`}>
+          <ul className={`${caja} divide-y divide-border`}>
             {cursos.map((d) => (
               <li key={d.id} className="grid gap-4 p-4 md:grid-cols-2">
                 <div><Ficha d={d} /></div>
-                {d.completed_at ? <p className="text-sm text-emerald-300">Cumplida: {d.evidence} ({fechaHora(d.completed_at)})</p> : (
+                {d.completed_at ? <p className="text-sm text-success">Cumplida: {d.evidence} ({fechaHora(d.completed_at)})</p> : (
                   <details>
                     <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">Registrar lo aprendido</summary>
                     <Formulario accion={decidirDocumento} boton="Dar por cumplida" discreto>
