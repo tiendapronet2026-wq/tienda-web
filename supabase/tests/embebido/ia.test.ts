@@ -37,6 +37,15 @@ describe("IA de los profesionales", () => {
     expect(await filas("select 1 from public.ai_memory where note like '%gratis%'")).toEqual([]);
   });
 
+  it("a un cliente no le llegan la memoria ni la biblioteca", async () => {
+    await db.exec("insert into public.ai_memory (role, note) values ('ventas', 'nota interna reservada')");
+    const interno = await pedir("ventas", "consulta");
+    const cliente = await pedir("ventas", "cliente");
+    const sistema = async (t?: string) => (await filas<{ system: string }>("select system from public.ai_jobs where token = $1", [t]))[0].system;
+    expect(await sistema(interno.token)).toContain("nota interna reservada");
+    expect(await sistema(cliente.token)).not.toMatch(/nota interna|Memoria:|Biblioteca/);
+  });
+
   it("FARO reparte encargos solo a profesionales que existen", async () => {
     const { token } = await pedir("direccion", "coordinacion", "coordinacion:prueba");
     await anon("select public.ai_claim($1) r", [token]);
