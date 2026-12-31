@@ -20,3 +20,6 @@ e1e705ad0791eedda0893726a73f1e9404778d1e:.github/workflows/ci.yml:generic-api-ke
 d879f5fea8e85a69d717dbd52ef62c2e9b0a70c7:workers/ia/wrangler.jsonc:generic-api-key:9
 # Clave publicable de Supabase (la que recibe el navegador): no es un secreto.
 4b315ebe59ffc8de7a2962e7693e3e4f15728e20:supabase/migrations/20261231900000_tiendapro_ia_clientes.sql:generic-api-key:4
+# Clave publicable de Supabase (la que recibe el navegador): no es un secreto.
+62a7610125e94db9aab1734f8991899b59e47ab7:cloudflare/tienda/wrangler.jsonc:generic-api-key:12
+62a7610125e94db9aab1734f8991899b59e47ab7:cloudflare/tienda/build.sh:generic-api-key:7
