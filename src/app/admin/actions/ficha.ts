@@ -6,6 +6,7 @@ import type { CrmResultado } from "@/app/admin/actions/crm";
 import { requireAdmin } from "@/lib/auth/session";
 import { DERECHOS, sePuedeVender } from "@/lib/digital/inventario";
 import { BUCKET_ENTREGAS } from "@/lib/digital/access";
+import { archivosDeCarpeta, credencialDrive, datosDrive, descargable } from "@/lib/digital/drive";
 import { avisarAlEquipo } from "@/lib/productos/circuito";
 import {
   COMERCIO, MAX_ARCHIVO, MAX_IMAGEN, MEDIOS, TIPOS, deCampoFecha, entregaDe, faltantes, idDeDrive, leerCsv, nombreSeguro, opcion,
@@ -214,7 +215,7 @@ export async function cambiarEstado(_: CrmResultado, form: FormData): Promise<Cr
 
   if (accion === "publicar" || accion === "autorizar") {
     const [archivos, inventario] = await Promise.all([
-      createAdminClient().from("digital_delivery_resources").select("active").eq("product_id", p.id).is("removed_at", null),
+      createAdminClient().from("digital_delivery_resources").select("active, external_resource_id").eq("product_id", p.id).is("removed_at", null),
       db.from("digital_inventory").select("rights_status").eq("product_id", p.id).maybeSingle(),
     ]);
     const f = faltantes({
@@ -223,6 +224,9 @@ export async function cambiarEstado(_: CrmResultado, form: FormData): Promise<Cr
       archivosActivos: archivos.data?.filter((r) => r.active).length ?? 0,
       derechosOk: sePuedeVender(inventario.data?.rights_status ?? ""),
     });
+    if (!credencialDrive() && archivos.data?.some((r) => r.active && r.external_resource_id?.startsWith("file:"))) {
+      f.push("conectar Google Drive para entregar sus archivos");
+    }
     if (f.length) return { error: `Falta ${f.join(", ")}.` };
   }
   const { error } = await db.from("products").update(cambio).eq("id", p.id);
@@ -278,7 +282,7 @@ export async function prepararSubida(productId: string | null, destino: Destino,
   const path = `${carpeta}/${crypto.randomUUID().slice(0, 8)}/${seguro}`;
   const { data, error } = await createAdminClient().storage.from(bucket).createSignedUploadUrl(path);
   if (error || !data) return { error: "No se pudo preparar la subida." };
-  return { bucket, path, token: data.token };
+  return { path, url: data.signedUrl };
 }
 
 /** El depósito confirma que el objeto existe y cuánto pesa: no se confía en el navegador. */
@@ -367,15 +371,48 @@ export async function vincularExistente(_: CrmResultado, form: FormData): Promis
   return { ok: "Archivo agregado." };
 }
 
+/** Asocia sin copiar. Con Drive conectado lee nombre, peso, formato y huella; una carpeta entra archivo por archivo. */
 export async function vincularDrive(_: CrmResultado, form: FormData): Promise<CrmResultado> {
   await requireAdmin();
   const id = texto(form, "id", 40);
-  const drive = idDeDrive(texto(form, "drive", 500));
-  if (!drive) return { error: "Pegá el enlace de una carpeta o archivo de Google Drive." };
-  const error = await agregarRecurso(id, { provider: "google_drive", external_resource_id: drive, file_name: texto(form, "label", 100) || "Contenido en Drive" });
-  if (error) return { error };
+  const enlaces = texto(form, "drive", 5000).split(/\s+/).filter(Boolean).map(idDeDrive);
+  const nombre = texto(form, "label", 100);
+  if (!enlaces.length || enlaces.some((e) => !e)) return { error: "Pegá enlaces de archivos o carpetas de Google Drive, uno por línea." };
+  const conectado = credencialDrive();
+
+  const archivos: { external_resource_id: string; file_name: string; size_bytes?: number | null; mime_type?: string | null; sha256?: string | null }[] = [];
+  for (const enlace of enlaces as string[]) {
+    const fileId = enlace.replace(/^file:/, "");
+    if (!conectado) {
+      if (!enlace.startsWith("file:")) return { error: "Sin Drive conectado se puede vincular archivo por archivo, no carpetas." };
+      archivos.push({ external_resource_id: enlace, file_name: nombre || "Archivo en Drive" });
+      continue;
+    }
+    try {
+      const d = await datosDrive(fileId);
+      const lista = d.mimeType === "application/vnd.google-apps.folder" ? await archivosDeCarpeta(fileId) : descargable(d) ? [d] : [];
+      if (!lista.length) return { error: `«${d.name}» no tiene archivos descargables. Los documentos de Google se suben como PDF.` };
+      archivos.push(...lista.map((a) => ({
+        external_resource_id: `file:${a.id}`,
+        file_name: lista.length === 1 && enlaces.length === 1 && nombre ? nombre : a.name,
+        size_bytes: a.size, mime_type: a.mimeType, sha256: a.sha256,
+      })));
+    } catch {
+      return { error: `No pude abrir ese enlace. Compartilo en Drive como lector con ${conectado.client_email}.` };
+    }
+  }
+
+  const errores: string[] = [];
+  let ok = 0;
+  for (const a of archivos) {
+    const error = await agregarRecurso(id, { provider: "google_drive", ...a });
+    if (error) errores.push(`${a.file_name}: ${error}`); else ok++;
+  }
+  if (ok) await avisarAlEquipo(await createClient(), id, "archivos_cargados", { destino: "drive", cantidad: ok });
   refrescar(id);
-  return { ok: "Enlace de Drive agregado." };
+  if (!ok) return { error: errores[0] ?? GENERICO };
+  const aviso = conectado ? "" : " Falta conectar Drive para poder entregarlo.";
+  return { ok: `${ok === 1 ? "Archivo de Drive agregado." : `${ok} archivos de Drive agregados.`}${errores.length ? ` ${errores.length} no se pudieron agregar.` : ""}${aviso}` };
 }
 
 export async function quitarArchivo(form: FormData) {

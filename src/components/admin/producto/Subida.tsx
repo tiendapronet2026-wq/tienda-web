@@ -3,11 +3,25 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { prepararSubida, registrarSubida, type Destino } from "@/app/admin/actions/ficha";
-import { createClient } from "@/lib/supabase/client";
 
 async function huella(f: File) {
   const d = await crypto.subtle.digest("SHA-256", await f.arrayBuffer());
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Igual que uploadToSignedUrl, pero informando el avance. */
+function transferir(url: string, f: File, avance: (porciento: number) => void) {
+  return new Promise<string | null>((resolver) => {
+    const x = new XMLHttpRequest();
+    x.open("PUT", url);
+    x.upload.onprogress = (e) => { if (e.lengthComputable) avance(Math.floor((e.loaded / e.total) * 100)); };
+    x.onload = () => resolver(x.status < 300 ? null : "el depósito rechazó el archivo.");
+    x.onerror = () => resolver("se cortó la subida.");
+    const cuerpo = new FormData();
+    cuerpo.append("cacheControl", "3600");
+    cuerpo.append("", f);
+    x.send(cuerpo);
+  });
 }
 
 /** Sube uno o varios archivos desde la computadora, directo al depósito. */
@@ -27,8 +41,8 @@ export function Subida({ productId, destino, label, accept, varios = true }: {
       try {
         const p = await prepararSubida(productId, destino, f.name, f.size);
         if ("error" in p) { errores.push(p.error!); continue; }
-        const { error } = await createClient().storage.from(p.bucket).uploadToSignedUrl(p.path, p.token, f, { contentType: f.type || "application/octet-stream" });
-        if (error) { errores.push(`${f.name}: ${error.message}`); continue; }
+        const fallo = await transferir(p.url, f, (n) => setAviso({ texto: `Subiendo ${i + 1} de ${lista.length}: ${f.name} (${n} %)` }));
+        if (fallo) { errores.push(`${f.name}: ${fallo}`); continue; }
         const r = await registrarSubida(productId, destino, p.path, destino === "archivo" ? await huella(f) : null);
         if (r.error) errores.push(`${f.name}: ${r.error}`); else ok++;
       } catch {
