@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leerPlanilla, posiblesDuplicados, sePuedeVender, tamano } from "./inventario";
+import { estados, leerPlanilla, posiblesDuplicados, sePuedeVender, tamano } from "./inventario";
 
 describe("inventario digital", () => {
   it("lee la hoja de productos y nunca importa la licencia", () => {
@@ -30,4 +30,14 @@ describe("inventario digital", () => {
     expect(tamano(2236267)).toBe("2,1 MB");
   });
   it("solo se vende lo acreditado o propio", () => expect(["pendiente", "rechazado", "acreditado", "propio", ""].map(sePuedeVender)).toEqual([false, false, true, true, false]));
+});
+
+describe("estados", () => {
+  const base = { location: "Drive (tercero)", source_url: null, access_status: "accesible", size_bytes: null, backup_status: "sin_copia", rights_status: "pendiente" };
+  it("una carpeta ajena enlazada no está almacenada ni autorizada", () => {
+    expect(estados(base)).toEqual(["registrado", "localizado", "accesible"]);
+  });
+  it("un archivo propio con copia verificada tiene todos los estados", () => {
+    expect(estados({ ...base, location: "Supabase", size_bytes: 10, backup_status: "copia_verificada", rights_status: "propio" })).toHaveLength(7);
+  });
 });
