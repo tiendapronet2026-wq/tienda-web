@@ -1,8 +1,8 @@
 export default function MmCostPage() {
   return (
-    <div className="max-w-2xl space-y-4 text-sm text-[#a8b0bc]">
-      <h2 className="text-xl font-semibold text-[#f3f0e8]">Modelos y Costos</h2>
-      <div className="rounded-lg border border-amber-900/40 bg-amber-950/20 p-4 text-amber-100">
+    <div className="max-w-2xl space-y-4 text-sm text-text-secondary">
+      <h2 className="text-xl font-semibold text-foreground">Modelos y Costos</h2>
+      <div className="rounded-lg border border-warning/30 bg-warning-soft p-4 text-foreground">
         <p className="font-medium">STOP_COST_AUTHORIZATION_REQUIRED</p>
         <p className="mt-2">
           M&M puede tener el provider Workers AI configurado técnicamente, pero{" "}

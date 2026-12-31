@@ -1,6 +1,6 @@
 # Mente Maestra 2027
 
-Cerebro exclusivo de Tienda Pro. **Estado: oficina implementada por reglas, sin publicar** (ver `docs/STATUS.md`). Los roles se adaptaron de un proyecto modelo a la venta de productos digitales; no comparten memoria, datos ni permisos con él. La Dirección General se llama FARO y el equipo son diez profesionales: Lu, Mati, Vigía, Nico, Sofi, Vale, Juli, Vicky, Tomi y Caro (aprobado el 31/12; los perfiles originales de once no se encontraron).
+Cerebro exclusivo de Tienda Pro. **Estado: oficina implementada por reglas, sin publicar** (ver `docs/STATUS.md`). Los roles se adaptaron de un proyecto modelo a la venta de productos digitales; no comparten memoria, datos ni permisos con él. La Dirección General se llama FARO y el equipo son diez profesionales: Lu, Mati, Carlos (antes Vigía), Nico, Sofi, Vale, Juli, Vicky, Tomi y Caro (aprobado el 31/12; los perfiles originales de once no se encontraron).
 
 ## Jornadas automáticas (31/12)
 

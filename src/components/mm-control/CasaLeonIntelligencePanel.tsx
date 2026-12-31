@@ -73,60 +73,60 @@ export function CasaLeonIntelligencePanel() {
     <div className="space-y-4 text-sm">
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-[#a8b0bc]">Desde</span>
+          <span className="text-xs text-text-secondary">Desde</span>
           <input
             type="date"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
-            className="rounded border border-[#2a2f36] bg-[#0f1216] px-2 py-1"
+            className="rounded border border-border bg-background px-2 py-1"
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-[#a8b0bc]">Hasta</span>
+          <span className="text-xs text-text-secondary">Hasta</span>
           <input
             type="date"
             value={to}
             onChange={(e) => setTo(e.target.value)}
-            className="rounded border border-[#2a2f36] bg-[#0f1216] px-2 py-1"
+            className="rounded border border-border bg-background px-2 py-1"
           />
         </label>
         <button
           type="button"
           onClick={load}
           disabled={loading}
-          className="rounded bg-amber-500/90 px-4 py-2 font-medium text-black disabled:opacity-50"
+          className="rounded bg-warning-soft px-4 py-2 font-medium text-black disabled:opacity-50"
         >
           {loading ? "Cargando…" : "Ver snapshot"}
         </button>
       </div>
 
-      {error ? <p className="text-red-400">{error}</p> : null}
+      {error ? <p className="text-error">{error}</p> : null}
 
       {snapshot && sales?.empty ? (
-        <p className="text-[#a8b0bc]">No hubo operaciones registradas en el período.</p>
+        <p className="text-text-secondary">No hubo operaciones registradas en el período.</p>
       ) : null}
 
       {snapshot && !sales?.empty && sales?.sales ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-lg border border-[#2a2f36] p-4">
-            <p className="text-xs text-[#a8b0bc]">Ventas brutas</p>
-            <p className="text-lg font-semibold text-[#f3f0e8]">
+          <div className="rounded-lg border border-border p-4">
+            <p className="text-xs text-text-secondary">Ventas brutas</p>
+            <p className="text-lg font-semibold text-foreground">
               {Number(sales.sales.gross ?? 0).toLocaleString("es-AR")}
             </p>
           </div>
-          <div className="rounded-lg border border-[#2a2f36] p-4">
-            <p className="text-xs text-[#a8b0bc]">Ticket promedio</p>
-            <p className="text-lg font-semibold text-[#f3f0e8]">
+          <div className="rounded-lg border border-border p-4">
+            <p className="text-xs text-text-secondary">Ticket promedio</p>
+            <p className="text-lg font-semibold text-foreground">
               {Number(sales.sales.average_ticket ?? 0).toLocaleString("es-AR")}
             </p>
           </div>
-          <div className="rounded-lg border border-[#2a2f36] p-4">
-            <p className="text-xs text-[#a8b0bc]">Operaciones</p>
-            <p className="text-lg font-semibold text-[#f3f0e8]">{sales.sales.transactions ?? 0}</p>
+          <div className="rounded-lg border border-border p-4">
+            <p className="text-xs text-text-secondary">Operaciones</p>
+            <p className="text-lg font-semibold text-foreground">{sales.sales.transactions ?? 0}</p>
           </div>
-          <div className="rounded-lg border border-[#2a2f36] p-4">
-            <p className="text-xs text-[#a8b0bc]">Canal principal</p>
-            <p className="text-lg font-semibold capitalize text-[#f3f0e8]">
+          <div className="rounded-lg border border-border p-4">
+            <p className="text-xs text-text-secondary">Canal principal</p>
+            <p className="text-lg font-semibold capitalize text-foreground">
               {mainChannel ? `${mainChannel.channel} (${mainChannel.share_pct.toFixed(0)}%)` : "—"}
             </p>
           </div>
@@ -134,9 +134,9 @@ export function CasaLeonIntelligencePanel() {
       ) : null}
 
       {top?.products?.length ? (
-        <section className="rounded-lg border border-[#2a2f36] p-4">
-          <h4 className="font-medium text-[#f3f0e8]">Top productos</h4>
-          <ol className="mt-2 list-decimal pl-5 text-[#a8b0bc]">
+        <section className="rounded-lg border border-border p-4">
+          <h4 className="font-medium text-foreground">Top productos</h4>
+          <ol className="mt-2 list-decimal pl-5 text-text-secondary">
             {top.products.slice(0, 5).map((p) => (
               <li key={p.product_name}>{p.product_name} — {p.units} u.</li>
             ))}
@@ -145,16 +145,16 @@ export function CasaLeonIntelligencePanel() {
       ) : null}
 
       {hours?.peak ? (
-        <p className="text-[#a8b0bc]">Hora pico (mayor volumen): {hours.peak.hour}:00</p>
+        <p className="text-text-secondary">Hora pico (mayor volumen): {hours.peak.hour}:00</p>
       ) : null}
 
       {anomalies && !anomalies.empty && anomalies.anomalies?.length ? (
-        <section className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
-          <h4 className="font-medium text-amber-200">Anomalías detectadas</h4>
-          <ul className="mt-2 space-y-1 text-[#a8b0bc]">
+        <section className="rounded-lg border border-warning/30 bg-warning-soft p-4">
+          <h4 className="font-medium text-warning">Anomalías detectadas</h4>
+          <ul className="mt-2 space-y-1 text-text-secondary">
             {anomalies.anomalies.map((a) => (
               <li key={a.id}>
-                <span className="uppercase text-xs text-amber-400">{a.severity}</span> — {a.description} ({a.id})
+                <span className="uppercase text-xs text-warning">{a.severity}</span> — {a.description} ({a.id})
               </li>
             ))}
           </ul>
@@ -162,7 +162,7 @@ export function CasaLeonIntelligencePanel() {
       ) : null}
 
       {snapshot?.duration_ms ? (
-        <p className="text-xs text-[#6b7280]">Duración agregada: {snapshot.duration_ms} ms · sin LLM</p>
+        <p className="text-xs text-muted">Duración agregada: {snapshot.duration_ms} ms · sin LLM</p>
       ) : null}
     </div>
   );

@@ -9,14 +9,14 @@ export function StatusPill({
 }) {
   const cls =
     tone === "ok"
-      ? "border-emerald-800/60 bg-emerald-950/50 text-emerald-300"
+      ? "border-success/30 bg-success-soft text-success"
       : tone === "warn"
-        ? "border-amber-800/60 bg-amber-950/40 text-amber-200"
+        ? "border-warning/30 bg-warning-soft text-warning"
         : tone === "read"
-          ? "border-violet-800/50 bg-violet-950/30 text-violet-200"
+          ? "border-brand-secondary/30 bg-brand-secondary-soft text-brand-secondary"
           : tone === "err"
-            ? "border-red-900/60 bg-red-950/40 text-red-300"
-            : "border-[#2a2f36] bg-[#1a1e24] text-[#a8b0bc]";
+            ? "border-error/30 bg-error-soft text-error"
+            : "border-border bg-surface-muted text-text-secondary";
   return (
     <span
       title={title}

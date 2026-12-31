@@ -37,7 +37,7 @@ export default async function ReunionesPage() {
                     <StatusPill label={r.status === "concluida" ? "Concluida" : "Sin resultado"} tone={r.status === "concluida" ? "ok" : "muted"} />
                     <span className={`mt-1 block text-sm ${suave}`}>{r.conclusion} {fechaHora(r.created_at)}</span>
                   </summary>
-                  <ul className="mt-4 space-y-3 border-t border-[#2a2f36] pt-4 text-sm">
+                  <ul className="mt-4 space-y-3 border-t border-border pt-4 text-sm">
                     {r.contributions.map((a) => (
                       <li key={a.rol}>
                         <p className="font-semibold">{esRol(a.rol) ? EQUIPO[a.rol].nombre : a.rol}</p>

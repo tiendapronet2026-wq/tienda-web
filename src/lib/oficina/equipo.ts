@@ -48,7 +48,7 @@ export const EQUIPO: Record<Rol, Perfil> = {
     acciones: BASE, tema: /pedido|entrega|acceso|seguimiento|pago|compra/,
   },
   seguridad: {
-    nombre: "Vigía · Seguridad digital", area: "Tecnología", etapa: 1,
+    nombre: "Carlos · Seguridad digital", area: "Tecnología", etapa: 1,
     especialidad: "Accesos, secretos, derechos de los archivos, cuotas y gasto. Controla también a la Dirección General.",
     personalidad: "Meticuloso e independiente.", indicador: "Riesgos resueltos",
     revisa: "Administradores, derechos de lo que está a la venta y espacio de la base",

@@ -21,11 +21,11 @@ export default async function MmExecutionsPage() {
     <div className="space-y-4">
       <h2 className="text-xl font-semibold">Ejecuciones</h2>
       {rows.length === 0 ? (
-        <p className="text-sm text-[#a8b0bc]">Sin ejecuciones registradas o puente no configurado.</p>
+        <p className="text-sm text-text-secondary">Sin ejecuciones registradas o puente no configurado.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-[#2a2f36]">
+        <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#14181d] text-[#a8b0bc]">
+            <thead className="bg-surface text-text-secondary">
               <tr>
                 <th className="px-3 py-2">Hora</th>
                 <th className="px-3 py-2">Proyecto</th>
@@ -35,7 +35,7 @@ export default async function MmExecutionsPage() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className="border-t border-[#2a2f36]">
+                <tr key={r.id} className="border-t border-border">
                   <td className="px-3 py-2 text-xs">{new Date(r.started_at).toLocaleString()}</td>
                   <td className="px-3 py-2">{r.project}</td>
                   <td className="px-3 py-2 font-mono text-xs">{r.tool_key}</td>

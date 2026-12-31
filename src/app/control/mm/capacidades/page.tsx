@@ -29,13 +29,13 @@ export default function MmCapabilitiesPage() {
       <h2 className="text-xl font-semibold">Capacidades</h2>
       {groups.map((g) => (
         <section key={g.title}>
-          <h3 className="text-sm font-medium uppercase tracking-wide text-[#a8b0bc]">{g.title}</h3>
+          <h3 className="text-sm font-medium uppercase tracking-wide text-text-secondary">{g.title}</h3>
           <ul className="mt-2 space-y-2">
             {g.items.map((i) => (
-              <li key={i.tool} className="rounded-lg border border-[#2a2f36] px-4 py-3 text-sm">
+              <li key={i.tool} className="rounded-lg border border-border px-4 py-3 text-sm">
                 <p className="font-medium">{i.name}</p>
-                <p className="text-[#a8b0bc]">{i.state} · {i.cap} · riesgo {i.risk} · Verify · Receipt</p>
-                <details className="mt-1 text-xs text-[#6b7280]">
+                <p className="text-text-secondary">{i.state} · {i.cap} · riesgo {i.risk} · Verify · Receipt</p>
+                <details className="mt-1 text-xs text-muted">
                   <summary>Detalle técnico</summary>
                   Skill: {i.skill} · Tool: {i.tool}
                 </details>

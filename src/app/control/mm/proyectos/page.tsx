@@ -10,9 +10,9 @@ export default async function MmProjectsPage() {
     <div className="space-y-4">
       <h2 className="text-xl font-semibold">Proyectos</h2>
       {projects.length === 0 ? (
-        <p className="text-sm text-[#a8b0bc]">Sin datos (configure el puente M&M).</p>
+        <p className="text-sm text-text-secondary">Sin datos (configure el puente M&M).</p>
       ) : (
-        <ul className="divide-y divide-[#2a2f36] rounded-lg border border-[#2a2f36]">
+        <ul className="divide-y divide-border rounded-lg border border-border">
           {projects.map((p) => (
             <li key={p.slug} className="flex items-center justify-between px-4 py-3">
               <div>
@@ -21,7 +21,7 @@ export default async function MmProjectsPage() {
               </div>
               <Link
                 href={`/control/mm/proyectos/${p.slug === "casa_leon" ? "casa-leon" : p.slug}`}
-                className="text-sm text-amber-400"
+                className="text-sm text-warning"
               >
                 Abrir
               </Link>

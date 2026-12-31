@@ -11,6 +11,19 @@ Actualizado: 31/12/2026. En producción: la etapa 2 completa (PR 35, `98b0256`),
 | Publicado | Está en producción |
 | Bloqueado | Depende de algo externo |
 
+## Adopción de ALQUIMIA (31/12)
+
+Referencia: Documento Maestro ALQUIMIA 1.13.0 y Kit 1.22.0 (`3d78464`). Tienda Pro tiene arquitectura propia: se adaptan los módulos sobre su base; no se instala la aplicación del Kit al lado.
+
+| Cambio | Estado |
+|---|---|
+| Seguridad Digital pasa a llamarse Carlos (mismo rol, permisos y memoria) | Implementado. Migración `20261231960000_tiendapro_carlos.sql` |
+| Administración: menú agrupado por Ventas, Catálogo, Gestión y Costos; acceso a FARO para quien opera Control | Implementado |
+| Oficina Digital con los colores y componentes de la tienda (se retira su paleta oscura) | Implementado; falta revisión visual con sesión |
+| Control: fuera del menú las pantallas sin datos reales (rutas conservadas) | Implementado |
+| Biblioteca Maestra de ALQUIMIA | Pendiente: es propia de ALQUIMIA y este repositorio es público |
+| Órdenes de trabajo del PR 37 | Duplican la mesa de decisiones (`bridge_tasks`): no integrar |
+
 ## Componentes
 
 | Componente | Estado | Rama o detalle |
