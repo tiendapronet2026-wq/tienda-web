@@ -9,6 +9,7 @@ import { Campo, campo, Panel, Vacio } from "@/components/crm/piezas";
 import { Badge } from "@/components/ui/Badge";
 import { DERECHOS } from "@/lib/digital/inventario";
 import { COMERCIO, ESTADOS, MEDIOS, TIPOS, aCampoFecha, opcion, pesoLegible, precioVigente, type Opcion } from "@/lib/productos/ficha";
+import { credencialDrive } from "@/lib/digital/drive";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/utils";
@@ -152,6 +153,7 @@ export async function Archivos({ p }: { p: Product }) {
   const usados = new Set(lista.map((r) => r.external_resource_id));
   const disponibles = (otros.data ?? []).filter((r) => !usados.has(r.external_resource_id));
   const derechos = inventario.data?.rights_status ?? "pendiente";
+  const drive = credencialDrive();
 
   return (
     <div className="space-y-4">
@@ -178,9 +180,14 @@ export async function Archivos({ p }: { p: Product }) {
               <span className="min-w-0">
                 <span className="block break-words font-medium">{r.label}</span>
                 <span className="text-xs text-muted">
-                  {r.provider === "google_drive" ? "Google Drive" : `Depósito privado. ${pesoLegible(r.size_bytes)} ${r.mime_type ?? ""}`}. {r.active ? "Listo para entregar" : "Guardado, sin entrega"}
+                  {r.provider === "google_drive" ? "Google Drive" : "Depósito privado"}. {pesoLegible(r.size_bytes)} {r.mime_type ?? ""} {!r.active
+                    ? "Guardado, sin entrega"
+                    : r.provider === "google_drive" && !r.external_resource_id.startsWith("file:")
+                      ? "Carpeta compartida: no es descarga protegida"
+                      : r.provider === "google_drive" && !drive ? "Falta conectar Drive para entregarlo" : "Listo para entregar"}
                 </span>
               </span>
+              <a href={`/admin/productos/${p.id}/probar?archivo=${r.id}`} target="_blank" rel="noopener" className="ml-auto h-9 rounded-lg border border-border px-3 py-1.5 font-semibold hover:border-brand">Probar descarga</a>
               <form action={quitarArchivo}>
                 <Id p={p} />
                 <input type="hidden" name="resource_id" value={r.id} />
@@ -190,7 +197,7 @@ export async function Archivos({ p }: { p: Product }) {
           ))}
         </ul>
         <Subida productId={p.id} destino="archivo" label="Subir desde la computadora (hasta 50 MB cada uno)" />
-        <p className="text-xs text-muted">Subir otra vez un archivo con el mismo nombre crea una versión nueva; la anterior queda guardada.</p>
+        <p className="text-xs text-muted">Si pesa más de 50 MB, subilo a Google Drive (retoma solo si se corta) y pegá el enlace abajo. Subir otra vez un archivo con el mismo nombre crea una versión nueva; la anterior queda guardada.</p>
       </Panel>
 
       <Panel titulo="Usar algo que ya está guardado">
@@ -208,11 +215,15 @@ export async function Archivos({ p }: { p: Product }) {
         )}
         <CrmForm accion={vincularDrive} boton="Vincular Drive" secundario>
           <Id p={p} />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Campo label="Enlace de Google Drive" name="drive" placeholder="https://drive.google.com/…" />
-            <Campo label="Nombre que ve el comprador" name="label" maxLength={100} />
-          </div>
-          <p className="text-xs text-muted">Para material que pesa más de 50 MB. El comprador solo entra si la carpeta o el archivo están compartidos en Drive.</p>
+          <label className="block text-sm font-medium">Enlaces de Google Drive, uno por línea
+            <textarea name="drive" rows={3} maxLength={5000} placeholder="https://drive.google.com/…" className={`mt-1 ${campo}`} />
+          </label>
+          <Campo label="Nombre que ve el comprador (si es un solo archivo)" name="label" maxLength={100} />
+          <p className="text-xs text-muted">
+            {drive
+              ? `Antes, compartí el archivo o la carpeta como lector con ${drive.client_email}. No se copia ni se hace público: el comprador descarga desde la tienda con un enlace que vence.`
+              : "Drive todavía no está conectado: el enlace se guarda, pero no se entrega ni se puede publicar hasta conectarlo."}
+          </p>
         </CrmForm>
       </Panel>
     </div>

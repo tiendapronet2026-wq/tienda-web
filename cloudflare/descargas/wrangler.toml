@@ -1,0 +1,5 @@
+# Publicación opcional con la cuenta de Cloudflare de Tienda Pro. Ver docs/ARCHIVOS-GRANDES.md.
+name = "tiendapro-descargas"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true

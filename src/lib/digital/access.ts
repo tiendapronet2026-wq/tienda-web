@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { enlaceProtegido } from "@/lib/digital/descarga";
 
 export type DigitalAccessResult =
   | { ok: true; label: string; accessUrl: string; files: { label: string; url: string }[] }
@@ -39,12 +40,12 @@ export async function resolveDigitalAccessForEntitlement(
 
   const { data: resources } = await admin
     .from("digital_delivery_resources")
-    .select("label, external_resource_id, active, provider")
+    .select("label, external_resource_id, active, provider, file_name, sha256")
     .eq("product_id", ent.product_id)
     .eq("active", true)
     .order("created_at", { ascending: true });
 
-  const validos = ((resources ?? []) as { label: string; external_resource_id: string; provider: string }[]).filter((r) =>
+  const validos = ((resources ?? []) as { label: string; external_resource_id: string; provider: string; file_name?: string | null; sha256?: string | null }[]).filter((r) =>
     ["google_drive", "supabase_storage"].includes(r.provider),
   );
   if (!validos.length) {
@@ -59,7 +60,11 @@ export async function resolveDigitalAccessForEntitlement(
         .from(BUCKET_ENTREGAS)
         .createSignedUrl(r.external_resource_id, VIGENCIA_ENLACE_SEGUNDOS, { download: true });
       url = data?.signedUrl ?? "";
+    } else if (r.external_resource_id.startsWith("file:")) {
+      // Un archivo de Drive nunca se entrega con su enlace original.
+      url = (await enlaceProtegido(r.external_resource_id.slice(5), r.file_name ?? r.label, r.sha256 ?? null)) ?? "";
     } else {
+      // Carpetas cargadas antes: se entregan como carpeta compartida.
       url = buildGoogleDriveFolderAccessUrl(r.external_resource_id);
     }
     if (url) files.push({ label: r.label, url });

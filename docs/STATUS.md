@@ -46,12 +46,12 @@ La certificación vigente de cada rama se consulta con `npm run verificar:estado
 ## Carga de productos (31/12)
 
 - En Administración, Productos: ficha por pestañas (general, precio y promoción, archivos, imágenes, stock y envío, venta, costos), estados de borrador a archivado, duplicar, previsualizar, importar y exportar.
-- Los archivos se suben desde el navegador directo al depósito privado. Límite del plan gratuito: 50 MB por archivo y 1 GB en total. Lo más pesado se vincula desde Drive; no hay importación automática desde Drive.
+- Los archivos se suben desde el navegador directo al depósito privado. Límite del plan gratuito: 50 MB por archivo y 1 GB en total. Lo más pesado queda en Drive: con la cuenta de servicio conectada se importa por enlace y se entrega con descarga protegida (pendiente de conectar, `docs/ARCHIVOS-GRANDES.md`).
 - Sin derecho de venta acreditado, el archivo se guarda pero no se entrega ni se publica.
 - Banners propios en Promociones, con vigencia y conteo de clics. El precio promocional lo calcula la base.
 - Circuito comercial: la ficha anota cada novedad en `product_events`; la reparte la Dirección General.
 - El cobro no cambió: sigue limitado al piloto.
-- Migración: `20261231100000_tiendapro_ficha_producto`. Aplicar antes de publicar el código.
+- Migración: `20261231100000_tiendapro_ficha_producto`, aplicada.
 
 ## Para completar la venta
 

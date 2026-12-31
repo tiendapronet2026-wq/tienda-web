@@ -98,7 +98,7 @@ export const nombreSeguro = (nombre: string) =>
   nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^[-.]+/, "").slice(-100) || "archivo";
 
 export const pesoLegible = (bytes: number | null | undefined) =>
-  bytes == null ? "" : bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  bytes == null ? "" : bytes < 1024 ** 2 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : bytes < 1024 ** 3 ? `${(bytes / 1024 ** 2).toFixed(1)} MB` : `${(bytes / 1024 ** 3).toFixed(2)} GB`;
 
 /** Acepta el enlace de una carpeta o de un archivo de Drive, o su identificador. */
 export function idDeDrive(valor: string): string | null {
