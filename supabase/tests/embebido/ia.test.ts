@@ -43,6 +43,8 @@ describe("IA de los profesionales", () => {
     const cliente = await pedir("ventas", "cliente");
     const sistema = async (t?: string) => (await filas<{ system: string }>("select system from public.ai_jobs where token = $1", [t]))[0].system;
     expect(await sistema(interno.token)).toContain("nota interna reservada");
+    expect(await sistema(interno.token)).toContain("Tu nombre es Lu");
+    expect(await sistema(cliente.token)).toContain("Tu nombre es Lu");
     expect(await sistema(cliente.token)).not.toMatch(/nota interna|Memoria:|Biblioteca/);
   });
 
