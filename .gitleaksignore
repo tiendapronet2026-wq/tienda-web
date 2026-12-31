@@ -9,3 +9,4 @@ b24df3405af22acbfe418a7a715394c7ee25960c:supabase/tests/isolated/product_channel
 b4ead6773c1507b23a1731dc27f5370e15982a42:.github/workflows/ci.yml:generic-api-key:37
 # Revisado el 31/12/2026: valor de relleno del CI (termina en ".placeholder").
 e1e705ad0791eedda0893726a73f1e9404778d1e:.github/workflows/ci.yml:generic-api-key:40
+8c5e3bdda0e0d2d319bff49255bcf99dcb6c2b57:.github/workflows/ci.yml:generic-api-key:40
