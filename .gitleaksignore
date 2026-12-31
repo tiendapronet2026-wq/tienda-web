@@ -14,3 +14,5 @@ e1e705ad0791eedda0893726a73f1e9404778d1e:.github/workflows/ci.yml:generic-api-ke
 # Revisados el 31/12/2026: huella SHA-256 de una migración y token inventado (abc…123) de una prueba.
 8c1a6f62ad373e9eae65267ba903aeaf1408e36b:supabase/MIGRACIONES.json:generic-api-key:38
 8de259fea7bd4dc988ed7746619ffb54bd6740d5:src/lib/bridge/github-delivery.test.ts:github-app-token:21
+# Revisado el 31/12/2026: el mismo relleno del CI (termina en ".placeholder") en otro commit.
+12f267c6fd15066d0cc84d75209b51f0b91bd9ca:.github/workflows/ci.yml:generic-api-key:40
