@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const rpc = vi.fn();
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/supabase/env", () => ({ getSupabasePublishableKey: () => "publica" }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc }) }));
 import { pedirIA } from "./index";
 
