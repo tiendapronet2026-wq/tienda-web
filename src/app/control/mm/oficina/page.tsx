@@ -7,8 +7,8 @@ import { ListaTrabajo } from "@/components/oficina/Trabajo";
 import { caja, campo, Seccion, SinDatos, suave, Vacio } from "@/components/oficina/piezas";
 import { fechaHora } from "@/lib/crm/reglas";
 import { AUTONOMIA, nivelDe } from "@/lib/oficina/autonomia";
-import { cargarOficina, cargarTrabajo } from "@/lib/oficina/datos";
-import { EQUIPO, ROLES } from "@/lib/oficina/equipo";
+import { cargarInforme, cargarOficina, cargarTrabajo } from "@/lib/oficina/datos";
+import { EQUIPO, esRol, ROLES } from "@/lib/oficina/equipo";
 import { ESTADO_NOMBRE, estadoDe, type Estado } from "@/lib/oficina/revision";
 
 const TONO: Record<Estado, "ok" | "warn" | "muted" | "read"> = {
@@ -16,7 +16,7 @@ const TONO: Record<Estado, "ok" | "warn" | "muted" | "read"> = {
 };
 
 export default async function OficinaPage() {
-  const [{ foto, hallazgos, ordenes, documentos }, trabajo] = await Promise.all([cargarOficina(), cargarTrabajo()]);
+  const [{ foto, hallazgos, ordenes, documentos }, trabajo, filas] = await Promise.all([cargarOficina(), cargarTrabajo(), cargarInforme()]);
   const abiertas = new Set(ordenes.filter((o) => ["pending_approval", "approved"].includes(o.estado)).map((o) => o.titulo));
   const esperan = ordenes.filter((o) => o.estado === "pending_approval").length;
 
@@ -83,6 +83,26 @@ export default async function OficinaPage() {
           {trabajo.length ? <ListaTrabajo trabajo={trabajo.slice(0, 15)} conProducto /> : <p className={`py-4 text-sm ${suave}`}>Todavía no corrió ninguna jornada.</p>}
         </div>
       </Seccion>
+
+      {filas.length > 0 && (
+        <Seccion titulo="Informe de trabajo" bajada="Tareas resueltas por las jornadas. La última columna es lo que todavía espera un dato o una herramienta, de los últimos 30 días.">
+          <div className={`${caja} overflow-x-auto`}>
+            <table className="w-full text-left text-sm tabular-nums">
+              <thead className={suave}>
+                <tr>{["Profesional", "Hoy", "7 días", "30 días", "Esperan"].map((c) => <th key={c} scope="col" className="p-3 font-medium">{c}</th>)}</tr>
+              </thead>
+              <tbody className="divide-y divide-[#2a2f36]">
+                {filas.map((x) => (
+                  <tr key={x.role}>
+                    <th scope="row" className="p-3 font-medium">{esRol(x.role) ? EQUIPO[x.role].nombre : x.role}</th>
+                    {[...x.hechas, x.pendientes].map((n, i) => <td key={i} className="p-3">{n}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Seccion>
+      )}
 
       <Seccion titulo="Profesionales" bajada="Tocá uno para ver qué encontró, qué puede hacer y dejarle un pedido. Los nombres propios los elegís vos.">
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
