@@ -29,7 +29,7 @@ export async function enlaceProtegido(fileId: string, nombre: string, huella: st
     const clave = externo?.clave ?? claveLocal();
     if (!clave) return null;
     const pase = await crearPase(
-      { id: fileId, n: nombre || actual.name, exp: Math.floor(Date.now() / 1000) + VIGENCIA_PASE_SEGUNDOS, ...(externo ? { t: await tokenDrive(true) } : {}) },
+      { id: fileId, n: nombre || actual.name, ...(actual.sha256 ? { h: actual.sha256 } : {}), exp: Math.floor(Date.now() / 1000) + VIGENCIA_PASE_SEGUNDOS, ...(externo ? { t: await tokenDrive(true) } : {}) },
       clave,
     );
     return `${externo?.url ?? ""}/descarga/${pase}`;
