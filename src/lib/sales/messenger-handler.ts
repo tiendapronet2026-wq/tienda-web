@@ -11,6 +11,9 @@ import {
   recordOutboundMessage,
   updateConversationAfterReply,
 } from "@/lib/sales/conversation-repository";
+import { estadoDeSuPedido } from "@/lib/sales/estado-pedido";
+import { redactarComoLu, type MensajeChat, type Redactor } from "@/lib/sales/lu";
+import { registrarEnCrm } from "@/lib/sales/registro-crm";
 
 export type MessengerHandlerResult = {
   processed: number;
@@ -26,6 +29,8 @@ export async function handleIncomingMessengerMessages(
   bot = new RuleBasedResponder(),
   /** false = solo guardar lo recibido en el CRM, sin contestar. */
   responder = true,
+  /** IA para redactar como Lu. Sin ella contestan las reglas. */
+  redactar?: Redactor,
 ): Promise<MessengerHandlerResult> {
   const result: MessengerHandlerResult = {
     processed: 0,
@@ -63,7 +68,9 @@ export async function handleIncomingMessengerMessages(
         continue;
       }
 
+      const esTexto = !("kind" in msg) || msg.kind === "text" || !msg.kind;
       if (!responder || conversation.handoff_requested || conversation.state === "handoff") {
+        if (esTexto) await registrarEnCrm(admin, conversation.id, msg.text, null);
         result.skipped += 1;
         continue;
       }
@@ -72,20 +79,26 @@ export async function handleIncomingMessengerMessages(
         trackingToken: conversation.tracking_token,
         trackingSrc: SALES_CHANNEL_TRACKING_SRC[provider.channel],
       });
-      const elegido = inboundKind === "image" ? null : productoNombrado(msg.text, catalogo.productos);
+      const elegido = esTexto ? productoNombrado(msg.text, catalogo.productos) : null;
       let intent = inboundKind === "image" ? "COMPROBANTE" as const : bot.classifyIntent(msg.text);
       if (elegido && intent === "FALLBACK") intent = "PRODUCTO";
       const consecutiveFallbacks =
         intent === "FALLBACK" ? conversation.fallback_count + 1 : conversation.fallback_count;
       const ctx = { ...catalogo, elegido, consecutiveFallbacks };
-      const handoff = bot.shouldOfferHandoff(intent, consecutiveFallbacks, ctx);
-      const replyText = bot.reply(intent, ctx);
 
-      if (elegido) {
-        // La consulta queda en el CRM con el producto que pidió.
-        await admin.from("crm_opportunities").update({ product_id: elegido.id })
-          .eq("conversation_id", conversation.id).is("product_id", null);
+      // El estado de un pedido sale de la base, nunca de la IA ni de una frase fija.
+      const estado = intent === "PEDIDO" || intent === "YA_PAGUE"
+        ? await estadoDeSuPedido(admin, SALES_CHANNEL_TRACKING_SRC[provider.channel], conversation.tracking_token)
+        : null;
+      const handoff = !estado && bot.shouldOfferHandoff(intent, consecutiveFallbacks, ctx);
+      let replyText = estado ?? bot.reply(intent, ctx);
+      if (!esTexto && inboundKind !== "image") {
+        replyText = "Por ahora solo puedo leer mensajes de texto. ¿Me lo escribís?";
+      } else if (redactar && !estado && !handoff && intent !== "COMPROBANTE" && intent !== "YA_PAGUE") {
+        replyText = (await redactarComoLu(redactar, catalogo, await historial(admin, conversation.id))) ?? replyText;
       }
+
+      if (esTexto) await registrarEnCrm(admin, conversation.id, msg.text, elegido);
 
       const send = await provider.sendText({
         externalUserId: msg.externalUserId,
@@ -93,6 +106,8 @@ export async function handleIncomingMessengerMessages(
       });
 
       if (!send.ok) {
+        // Que no quede en silencio: la conversación pasa a "Espera respuesta" en la bandeja.
+        await admin.from("sales_conversations").update({ handoff_requested: true }).eq("id", conversation.id);
         result.errors += 1;
         continue;
       }
@@ -106,4 +121,16 @@ export async function handleIncomingMessengerMessages(
   }
 
   return result;
+}
+
+async function historial(admin: SupabaseClient, conversationId: string): Promise<MensajeChat[]> {
+  const { data } = await admin
+    .from("sales_messages")
+    .select("direction, text")
+    .eq("conversation_id", conversationId)
+    .order("created_at", { ascending: false })
+    .limit(12);
+  return ((data ?? []) as { direction: string; text: string }[])
+    .reverse()
+    .map((m) => ({ role: m.direction === "inbound" ? "user" : "assistant", content: m.text.slice(0, 1000) }));
 }

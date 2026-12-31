@@ -9,6 +9,7 @@ export const CHECKOUT_ERROR_MESSAGES: Record<string, string> = {
   envio: "Completá la dirección de envío.",
   no_disponible: "Uno de los productos ya no está disponible. Revisá tu carrito.",
   stock: "No hay stock suficiente para uno de los productos.",
+  cupon: "Ese código de descuento no es válido, ya se usó o venció. Dejalo vacío para seguir sin descuento.",
   piloto: "Este producto de prueba se compra solo, en una unidad y con una cuenta autorizada.",
   pedido: "No pudimos crear el pedido. No se realizó ningún cobro. Volvé a intentarlo.",
 };

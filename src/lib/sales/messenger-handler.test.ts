@@ -45,7 +45,8 @@ function mockAdmin(overrides?: {
         };
       }
       if (table === "sales_messages") {
-        return { insert: inboundInsert };
+        const lectura: unknown = new Proxy({}, { get: (_, k) => k === "then" ? (ok: (v: unknown) => void) => ok({ data: [], error: null }) : () => lectura });
+        return { insert: inboundInsert, select: () => lectura };
       }
       // Catálogo vacío: toda consulta encadenada devuelve cero filas.
       const vacio: unknown = new Proxy({}, { get: (_, k) => k === "then" ? (ok: (v: unknown) => void) => ok({ data: [], error: null }) : () => vacio });
@@ -56,6 +57,17 @@ function mockAdmin(overrides?: {
 }
 
 describe("handleIncomingMessengerMessages", () => {
+  it("usa la IA cuando es fiel al catálogo y las reglas cuando inventa un precio", async () => {
+    const sendText = vi.fn().mockResolvedValue({ ok: true });
+    const provider = { channel: "facebook_messenger", sendText } as unknown as SalesMessagingProvider;
+    const msg = (id: string) => [{ externalUserId: "USER1", providerMessageId: id, text: "Hola", timestamp: 1, isEcho: false }];
+    const con = (texto: string) => async () => ({ ok: true as const, texto });
+    await handleIncomingMessengerMessages(mockAdmin() as never, provider, msg("a"), undefined, true, con("¡Hola! Soy Lu."));
+    await handleIncomingMessengerMessages(mockAdmin() as never, provider, msg("b"), undefined, true, con("Hoy sale $1"));
+    expect(sendText.mock.calls[0][0].text).toBe("¡Hola! Soy Lu.");
+    expect(sendText.mock.calls[1][0].text).toMatch(/catálogo/);
+  });
+
   it("procesa SALUDO y envía respuesta", async () => {
     const sendText = vi.fn().mockResolvedValue({ ok: true });
     const provider: SalesMessagingProvider = {
