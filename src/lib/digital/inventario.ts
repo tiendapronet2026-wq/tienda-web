@@ -25,6 +25,29 @@ export function tamano(bytes: number | null): string {
 
 export const sePuedeVender = (d: string) => d === "acreditado" || d === "propio";
 
+export const ESTADOS = {
+  registrado: "Registrado", localizado: "Localizado", accesible: "Accesible", almacenado: "Almacenado",
+  respaldado: "Respaldado", verificado: "Respaldo verificado", autorizado: "Autorizado para vender",
+} as const;
+export type Estado = keyof typeof ESTADOS;
+
+/** Cada estado sale de un dato guardado; nada se deduce de un enlace sin comprobar. */
+export function estados(m: { location: string | null; source_url: string | null; access_status: string; size_bytes: number | null; backup_status: string; rights_status: string }): Estado[] {
+  const tiene: Record<Estado, boolean> = {
+    registrado: true,
+    localizado: !!(m.location || m.source_url),
+    accesible: m.access_status === "accesible",
+    // Un archivo propio tiene tamaño medido; una carpeta ajena enlazada no cuenta.
+    almacenado: m.size_bytes != null && !/tercero/i.test(m.location ?? ""),
+    respaldado: m.backup_status !== "sin_copia",
+    verificado: m.backup_status === "copia_verificada",
+    autorizado: sePuedeVender(m.rights_status),
+  };
+  return (Object.keys(ESTADOS) as Estado[]).filter((e) => tiene[e]);
+}
+
+export const ACCESOS: Record<string, string> = { accesible: "Se puede abrir", no_accesible: "No se pudo abrir", sin_revisar: "Sin revisar" };
+
 export type FilaInventario = {
   sku: string; title?: string; category?: string; source_url?: string; access_status?: string; price_ars?: number; priority?: string; notes?: string; pack_skus?: string[];
   collection?: string; location?: string; format?: string; size_bytes?: number; sha256?: string; version?: string; file_date?: string; provenance?: string; backup_status?: string;

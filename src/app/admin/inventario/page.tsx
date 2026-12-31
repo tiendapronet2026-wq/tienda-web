@@ -4,7 +4,9 @@ import { CrmForm } from "@/components/crm/CrmForm";
 import { Campo, campo, Panel, Vacio } from "@/components/crm/piezas";
 import { Badge } from "@/components/ui/Badge";
 import { requireAdmin } from "@/lib/auth/session";
-import { COLECCIONES, DERECHOS, posiblesDuplicados, RESPALDOS, sePuedeVender, tamano, type Derechos } from "@/lib/digital/inventario";
+import { SUPABASE_ARCHIVOS_BYTES, usoDeposito } from "@/lib/digital/capacidad";
+import { ACCESOS, COLECCIONES, DERECHOS, ESTADOS, estados, posiblesDuplicados, RESPALDOS, sePuedeVender, tamano, type Derechos, type Estado } from "@/lib/digital/inventario";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 type Material = {
@@ -23,8 +25,17 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
   const categorias = [...new Set(todos.map((m) => m.category))].sort((a, b) => a.localeCompare(b, "es"));
   const lista = todos.filter((m) => (!categoria || m.category === categoria) && (!derechos || m.rights_status === derechos) && (!coleccion || m.collection === coleccion));
   const repetidos = posiblesDuplicados(todos);
-  const conCopia = todos.filter((m) => m.backup_status === "copia_verificada").length;
   const listos = todos.filter((m) => sePuedeVender(m.rights_status));
+  const cuenta = new Map<Estado, number>();
+  for (const e of todos.flatMap(estados)) cuenta.set(e, (cuenta.get(e) ?? 0) + 1);
+  const lugares = new Map<string, { n: number; bytes: number }>();
+  for (const m of todos) {
+    const l = lugares.get(m.location ?? "Sin ubicación") ?? { n: 0, bytes: 0 };
+    lugares.set(m.location ?? "Sin ubicación", { n: l.n + 1, bytes: l.bytes + Number(m.size_bytes ?? 0) });
+  }
+  const admin = createAdminClient();
+  const depositos = await Promise.all(["entregas", "product-images", "quote-attachments"].map((d) => usoDeposito(admin, d)));
+  const usado = depositos.every(Boolean) ? depositos.reduce((t, d) => t + d!.bytes, 0) : null;
 
   return (
     <div className="space-y-6">
@@ -34,9 +45,35 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
       </div>
       {error ? <p className="text-sm text-error">No se pudo cargar el inventario.</p> : (
         <>
-          <p className="text-sm">
-            <strong>{todos.length}</strong> materiales, <strong>{listos.length}</strong> con derechos y <strong>{listos.filter((m) => m.price_ars).length}</strong> con precio. <strong>{conCopia}</strong> con copia verificada.
-          </p>
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {(Object.keys(ESTADOS) as Estado[]).map((e) => (
+              <div key={e} className="rounded-lg border border-border bg-surface p-3">
+                <dt className="text-sm text-muted">{ESTADOS[e]}</dt>
+                <dd className="text-2xl font-bold">{cuenta.get(e) ?? 0}</dd>
+              </div>
+            ))}
+          </dl>
+          <Panel titulo="Capacidad y ubicación">
+            <div className="space-y-3 text-sm">
+              <p>
+                <strong>Supabase (archivos):</strong>{" "}
+                {usado == null ? "no se pudo medir." : `${tamano(usado)} usados de ${tamano(SUPABASE_ARCHIVOS_BYTES)}, quedan ${tamano(SUPABASE_ARCHIVOS_BYTES - usado)}.`}
+              </p>
+              <p>
+                <strong>Google Drive:</strong> la tienda no tiene acceso para medirlo.{" "}
+                <a href="https://drive.google.com/settings/storage" target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:underline">Ver el espacio en Drive</a>
+              </p>
+              <ul className="divide-y divide-border">
+                {[...lugares].sort((a, b) => b[1].n - a[1].n).map(([lugar, l]) => (
+                  <li key={lugar} className="flex justify-between gap-3 py-2">
+                    <span className="break-words">{lugar}</span>
+                    <span className="shrink-0 text-muted">{l.n}{l.bytes > 0 && `, ${tamano(l.bytes)} medidos`}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Panel>
+          <p className="text-sm"><strong>{listos.filter((m) => m.price_ars).length}</strong> materiales con derechos y precio.</p>
           <form className="flex flex-wrap items-end gap-3">
             <label className="text-sm font-medium">Colección
               <select name="coleccion" defaultValue={coleccion ?? ""} className={`mt-1 ${campo}`}><option value="">Todas</option>{Object.entries(COLECCIONES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
@@ -59,11 +96,12 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
                       <Badge tone={sePuedeVender(m.rights_status) ? "available" : m.rights_status === "rechazado" ? "soldout" : "neutral"}>{DERECHOS[m.rights_status]}</Badge>{" "}
                       {repetidos.has(m.sku) && <Badge tone="neutral">Posible duplicado</Badge>}
                       <span className="mt-1 block text-sm text-muted">{m.category}. {m.price_ars ? Number(m.price_ars).toLocaleString("es-AR", { style: "currency", currency: "ARS" }) : "Sin precio"}. {m.sku}</span>
+                      <span className="block text-sm text-muted">{estados(m).map((e) => ESTADOS[e]).join(", ")}.</span>
                       <span className="block text-sm text-muted">{COLECCIONES[m.collection]}. {RESPALDOS[m.backup_status]}. {[m.format, tamano(m.size_bytes), m.file_date].filter(Boolean).join(", ")}</span>
                     </summary>
                     <div className="mt-4 space-y-4 border-t border-border pt-4">
                       <p className="text-sm text-muted">
-                        Acceso: {m.access_status}.{m.pack_skus.length > 0 && ` Packs: ${m.pack_skus.join(", ")}.`} {m.notes}{" "}
+                        Acceso: {ACCESOS[m.access_status] ?? m.access_status}.{m.pack_skus.length > 0 && ` Packs: ${m.pack_skus.join(", ")}.`} {m.notes}{" "}
                         {m.source_url && <a href={m.source_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:underline">Abrir origen</a>}
                       </p>
                       <CrmForm accion={guardarMaterial} boton="Guardar">
