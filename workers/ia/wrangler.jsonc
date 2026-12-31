@@ -1,0 +1,12 @@
+{
+  "name": "tiendapro-ia",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "ai": { "binding": "AI" },
+  // Datos públicos: la clave publicable es la misma que recibe el navegador.
+  "vars": {
+    "SUPABASE_URL": "https://dnptsudsxrcamtxfiszh.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_2mPjWlgtUYVjB8LDC1eg9A_Edk1PdC9"
+  },
+  "observability": { "enabled": true }
+}

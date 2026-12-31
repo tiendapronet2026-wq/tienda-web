@@ -47,3 +47,11 @@ Una entrada por decisión, la más nueva arriba. No se borran: si una cambia, se
 ## 2026-12-31, continuación: nombres del equipo
 
 Los once perfiles originales no se encontraron. Diego eligió usar la lista genérica de ALQUIMIA como propuesta nueva: FARO más diez. Se conservan los nueve roles que ya funcionaban, con nombre propio, y se suma Personas y formación (Caro). No es gestión de personal: solo formación del equipo. Las descripciones son propias de este repositorio.
+
+## 2026-12-31, continuación: IA de los profesionales
+
+- Modelo gratuito de Cloudflare Workers AI (10.000 neuronas por día, plan Free sin cobro por exceso) detrás del Worker `workers/ia`.
+- Sin claves nuevas: la base emite una ficha de un solo uso y el Worker la canjea con la clave publicable.
+- Topes propios: 100 pedidos por día y 40 por profesional. Sin IA, cada circuito sigue con sus reglas.
+- La IA redacta y propone; no cambia precios, permisos, cobros, mensajes ni publicaciones. Lo que dice un cliente no entra en la memoria.
+- Se apaga con `update public.ai_config set enabled = false`.

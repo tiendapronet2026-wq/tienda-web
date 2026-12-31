@@ -55,3 +55,17 @@ export async function cargarInforme(): Promise<FilaInforme[]> {
   const { data } = await (await createClient()).from("office_work").select("role, status, finished_at, product_id, kind, created_at").gte("created_at", desde).limit(1000);
   return informe((data ?? []) as TrabajoBreve[], new Date());
 }
+
+export type PedidoIA = { id: string; role: string; purpose: string; messages: { content: string }[]; status: string; result: string | null; model: string | null; created_at: string };
+
+/** Últimos pedidos a la IA y cuántos van hoy (día UTC, igual que el cupo gratuito). */
+export async function cargarIA(): Promise<{ pedidos: PedidoIA[]; hoy: number; limite: number; activa: boolean }> {
+  const db = await createClient();
+  const dia = new Date().toISOString().slice(0, 10);
+  const [pedidos, hoy, config] = await Promise.all([
+    db.from("ai_jobs").select("id, role, purpose, messages, status, result, model, created_at").neq("purpose", "cliente").order("created_at", { ascending: false }).limit(12),
+    db.from("ai_jobs").select("id", { count: "exact", head: true }).gte("created_at", `${dia}T00:00:00Z`),
+    db.from("ai_config").select("enabled, daily_limit").maybeSingle(),
+  ]);
+  return { pedidos: (pedidos.data ?? []) as PedidoIA[], hoy: hoy.count ?? 0, limite: config.data?.daily_limit ?? 0, activa: Boolean(config.data?.enabled) };
+}
