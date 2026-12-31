@@ -1,6 +1,6 @@
 # Mente Maestra 2027
 
-Cerebro exclusivo de Tienda Pro. **Estado: oficina implementada por reglas, sin publicar** (ver `docs/STATUS.md`). Los roles se adaptaron de un proyecto modelo a la venta de productos digitales; no comparten memoria, datos ni permisos con él. Los nombres propios los elige Diego.
+Cerebro exclusivo de Tienda Pro. **Estado: oficina implementada por reglas, sin publicar** (ver `docs/STATUS.md`). Los roles se adaptaron de un proyecto modelo a la venta de productos digitales; no comparten memoria, datos ni permisos con él. La Dirección General se llama FARO y el equipo son diez profesionales: Lu, Mati, Vigía, Nico, Sofi, Vale, Juli, Vicky, Tomi y Caro (aprobado el 31/12; los perfiles originales de once no se encontraron).
 
 ## Jornadas automáticas (31/12)
 
@@ -66,4 +66,4 @@ Las capas previstas para avanzar: interpretación, validación, motor de reglas,
 
 Se considera listo un profesional cuando: tiene permisos comprobados en el servidor con pruebas negativas, deja auditoría, puede apagarse por separado, y su indicador sale de datos reales.
 
-Pendiente de decidir: nombres propios, y si se retira el servicio externo M&M. La oficina ya no depende de él.
+Pendiente de decidir: si se retira el servicio externo M&M. La oficina ya no depende de él.

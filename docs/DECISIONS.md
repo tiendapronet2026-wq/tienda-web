@@ -43,3 +43,7 @@ Una entrada por decisión, la más nueva arriba. No se borran: si una cambia, se
 - `products.status` describe la situación; el permiso público sigue siendo `is_active` más `catalog_visible`.
 - El precio promocional se resuelve en la base al crear el pedido.
 - Archivos de más de 50 MB quedan en Drive, privados, y los lee una cuenta de servicio de solo lectura. No se usa R2 porque exige cargar un medio de pago. Un archivo de Drive nunca se entrega con su enlace original.
+
+## 2026-12-31, continuación: nombres del equipo
+
+Los once perfiles originales no se encontraron. Diego eligió usar la lista genérica de ALQUIMIA como propuesta nueva: FARO más diez. Se conservan los nueve roles que ya funcionaban, con nombre propio, y se suma Personas y formación (Caro). No es gestión de personal: solo formación del equipo. Las descripciones son propias de este repositorio.
