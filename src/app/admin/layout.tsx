@@ -12,7 +12,7 @@ const links = [
   { href: "/admin/categorias", label: "Categorías" },
   { href: "/admin/promociones", label: "Promociones" },
   { href: "/admin/archivos", label: "Archivos y entregas" },
-  { href: "/admin/inventario", label: "Inventario digital" },
+  { href: "/admin/inventario", label: "Patrimonio digital" },
   { href: "/admin/cotizaciones", label: "Cotizaciones" },
   { href: "/admin/informes", label: "Informes" },
 ];

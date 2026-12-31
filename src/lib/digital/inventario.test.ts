@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leerPlanilla, sePuedeVender } from "./inventario";
+import { leerPlanilla, posiblesDuplicados, sePuedeVender, tamano } from "./inventario";
 
 describe("inventario digital", () => {
   it("lee la hoja de productos y nunca importa la licencia", () => {
@@ -14,6 +14,20 @@ describe("inventario digital", () => {
     for (const t of ["", "nombre\tprecio\nx\t1", "sku\tprice_ars\nA-1\t-5", "sku\tsource_url_private\nA-1\tjavascript:x", "sku\ttitle_draft\n\tx"]) {
       expect(leerPlanilla(t)).toHaveProperty("error");
     }
+  });
+  it("lee ubicación y huella, y rechaza valores que la base no admite", () => {
+    const h = "a".repeat(64);
+    expect(leerPlanilla(`sku\tcollection\tsize_bytes\tsha256\nA-1\toriginal\t2048\t${h}`)).toEqual({
+      filas: [{ sku: "A-1", collection: "original", size_bytes: 2048, sha256: h }],
+    });
+    for (const [c, v] of [["collection", "otra"], ["size_bytes", "2 MB"], ["sha256", "abc"], ["backup_status", "si"], ["file_date", "31/12/2026"]]) {
+      expect(leerPlanilla(`sku\t${c}\nA-1\t${v}`)).toHaveProperty("error");
+    }
+  });
+  it("marca posibles duplicados sin mezclar lo vacío", () => {
+    const f = (sku: string, source_url: string | null) => ({ sku, sha256: null, source_url });
+    expect([...posiblesDuplicados([f("a", "https://x"), f("b", "https://x"), f("c", null), f("d", null)])]).toEqual(["a", "b"]);
+    expect(tamano(2236267)).toBe("2,1 MB");
   });
   it("solo se vende lo acreditado o propio", () => expect(["pendiente", "rechazado", "acreditado", "propio", ""].map(sePuedeVender)).toEqual([false, false, true, true, false]));
 });

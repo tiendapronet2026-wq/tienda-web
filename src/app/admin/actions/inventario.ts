@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { CrmResultado } from "@/app/admin/actions/crm";
 import { requireAdmin } from "@/lib/auth/session";
-import { DERECHOS, leerPlanilla, sePuedeVender, type FilaInventario } from "@/lib/digital/inventario";
+import { COLECCIONES, DERECHOS, leerPlanilla, RESPALDOS, sePuedeVender, type FilaInventario } from "@/lib/digital/inventario";
 import { uniqueSlug } from "@/lib/slug";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,10 +17,11 @@ export async function importarInventario(_: CrmResultado, form: FormData): Promi
   if ("error" in r) return { error: r.error };
   if (!r.filas.length) return { error: "La hoja no tiene filas." };
   const db = await createClient();
-  const existentes = await db.from("digital_inventory").select("sku, title, category, source_url, access_status, price_ars, priority, notes, pack_skus").in("sku", r.filas.map((f) => f.sku));
+  const existentes = await db.from("digital_inventory").select("sku, title, category, source_url, access_status, price_ars, priority, notes, pack_skus, collection, location, format, size_bytes, sha256, version, file_date, provenance, backup_status").in("sku", r.filas.map((f) => f.sku));
   if (existentes.error) return { error: GENERICO };
   const previas = new Map((existentes.data as FilaInventario[]).map((x) => [x.sku, x]));
-  const base = { title: "", category: "Sin clasificar", source_url: null, access_status: "sin_revisar", price_ars: null, priority: "normal", notes: null, pack_skus: [] };
+  const base = { title: "", category: "Sin clasificar", source_url: null, access_status: "sin_revisar", price_ars: null, priority: "normal", notes: null, pack_skus: [],
+    collection: "comercial", location: null, format: null, size_bytes: null, sha256: null, version: null, file_date: null, provenance: null, backup_status: "sin_copia" };
   const { error } = await db.from("digital_inventory").upsert(r.filas.map((f) => ({ ...base, ...previas.get(f.sku), ...f })), { onConflict: "sku" });
   if (error) return { error: GENERICO };
   revalidatePath("/admin/inventario");
@@ -37,6 +38,20 @@ export async function guardarMaterial(_: CrmResultado, form: FormData): Promise<
   if (precio && !(Number(precio) > 0)) return { error: "El precio tiene que ser mayor a cero." };
   const { data, error } = await (await createClient()).from("digital_inventory")
     .update({ rights_status: derechos, rights_evidence: evidencia || null, price_ars: precio ? Number(precio) : null })
+    .eq("id", texto(form, "id", 40)).select("id");
+  if (error || !data?.length) return { error: GENERICO };
+  revalidatePath("/admin/inventario");
+  return { ok: "Guardado." };
+}
+
+/** Dónde está el archivo, a qué colección pertenece y si tiene copia. */
+export async function guardarUbicacion(_: CrmResultado, form: FormData): Promise<CrmResultado> {
+  await requireAdmin();
+  const coleccion = texto(form, "collection", 20);
+  const respaldo = texto(form, "backup_status", 20);
+  if (!Object.hasOwn(COLECCIONES, coleccion) || !Object.hasOwn(RESPALDOS, respaldo)) return { error: "Elegí la colección y el estado del respaldo." };
+  const { data, error } = await (await createClient()).from("digital_inventory")
+    .update({ collection: coleccion, backup_status: respaldo, location: texto(form, "location", 500) || null, provenance: texto(form, "provenance", 500) || null, version: texto(form, "version", 40) || null })
     .eq("id", texto(form, "id", 40)).select("id");
   if (error || !data?.length) return { error: GENERICO };
   revalidatePath("/admin/inventario");
