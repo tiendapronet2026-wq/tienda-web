@@ -32,6 +32,7 @@ Actualizado: 31/12/2026. En producción: la etapa 2 completa (PR 35, `98b0256`),
 | Gestión de correo | Pendiente | Casilla de Tienda Pro definida, sin conectar |
 | WhatsApp | Publicado: guarda lo recibido y el asistente está encendido | Recepción comprobada con un mensaje real el 27/12 |
 | Messenger | Existente, bloqueado | Página en el portafolio y `META_PAGE_ID` cargado. Faltan el token de página y la revisión de Meta |
+| Facebook e Instagram: publicar y programar desde `/admin/integraciones` | Implementado, sin certificar contra Meta | App con permisos de publicación y usuario del sistema asignado. Falta un token del usuario del sistema con esos permisos; usa `META_SOCIAL_TOKEN` o `WHATSAPP_ACCESS_TOKEN` |
 | Pack +150 | Bloqueado | Sin licencia de reventa acreditada. La base impide venderlo |
 | Campañas de Meta | Pendiente | Requiere presupuesto aprobado |
 | Fábrica de tiendas y SaaS | Existente | Se conserva sin ampliarse |
