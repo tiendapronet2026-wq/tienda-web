@@ -6,6 +6,8 @@ export type Pase = {
   id: string;
   /** Nombre con el que se descarga. */
   n: string;
+  /** Huella del archivo: permite al navegador reanudar sin mezclar versiones. */
+  h?: string;
   /** Vencimiento, en segundos. */
   exp: number;
   /** Permiso temporal de Google; solo cuando descarga el Worker. */

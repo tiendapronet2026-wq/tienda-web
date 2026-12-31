@@ -42,6 +42,7 @@ const descargador = {
       const v = origen.headers.get(k);
       if (v) salida.set(k, v);
     }
+    if (pase.h) salida.set("ETag", `"${pase.h}"`);
     return new Response(origen.body, { status: origen.status, headers: salida });
   },
 };
