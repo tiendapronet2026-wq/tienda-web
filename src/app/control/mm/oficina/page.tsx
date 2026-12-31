@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { ordenDesdeHallazgo, pedirAlProfesional } from "@/app/actions/oficina";
+import { correrJornada, ordenDesdeHallazgo, pedirAlProfesional } from "@/app/actions/oficina";
 import { StatusPill } from "@/components/mm-control/StatusPill";
 import { Formulario } from "@/components/oficina/Formulario";
 import { Modal } from "@/components/oficina/Modal";
+import { ListaTrabajo } from "@/components/oficina/Trabajo";
 import { caja, campo, Seccion, SinDatos, suave, Vacio } from "@/components/oficina/piezas";
 import { fechaHora } from "@/lib/crm/reglas";
 import { AUTONOMIA, nivelDe } from "@/lib/oficina/autonomia";
-import { cargarOficina } from "@/lib/oficina/datos";
+import { cargarOficina, cargarTrabajo } from "@/lib/oficina/datos";
 import { EQUIPO, ROLES } from "@/lib/oficina/equipo";
 import { ESTADO_NOMBRE, estadoDe, type Estado } from "@/lib/oficina/revision";
 
@@ -15,7 +16,7 @@ const TONO: Record<Estado, "ok" | "warn" | "muted" | "read"> = {
 };
 
 export default async function OficinaPage() {
-  const { foto, hallazgos, ordenes, documentos } = await cargarOficina();
+  const [{ foto, hallazgos, ordenes, documentos }, trabajo] = await Promise.all([cargarOficina(), cargarTrabajo()]);
   const abiertas = new Set(ordenes.filter((o) => ["pending_approval", "approved"].includes(o.estado)).map((o) => o.titulo));
   const esperan = ordenes.filter((o) => o.estado === "pending_approval").length;
 
@@ -75,6 +76,13 @@ export default async function OficinaPage() {
           )}
         </Seccion>
       )}
+
+      <Seccion titulo="Trabajo hecho" bajada="Las jornadas corren solas cada diez minutos en la nube, con la computadora apagada. Usan los datos de la tienda, sin modelos pagos.">
+        <Formulario accion={correrJornada} boton="Correr ahora" discreto />
+        <div className={`${caja} mt-3 px-4`}>
+          {trabajo.length ? <ListaTrabajo trabajo={trabajo.slice(0, 15)} conProducto /> : <p className={`py-4 text-sm ${suave}`}>Todavía no corrió ninguna jornada.</p>}
+        </div>
+      </Seccion>
 
       <Seccion titulo="Profesionales" bajada="Tocá uno para ver qué encontró, qué puede hacer y dejarle un pedido. Los nombres propios los elegís vos.">
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

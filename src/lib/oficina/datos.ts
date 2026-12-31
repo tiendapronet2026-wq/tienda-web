@@ -31,3 +31,18 @@ export async function cargarOficina() {
 }
 
 const revisarSinFoto = () => [] as ReturnType<typeof revisar>;
+
+export type Trabajo = {
+  id: string; role: string; kind: string; product_id: string | null; status: string; summary: string | null;
+  evidence: { borrador?: string }; tool: string | null; finished_at: string | null; created_at: string;
+  products: { name: string } | null;
+};
+
+export const COLUMNAS_TRABAJO = "id, role, kind, product_id, status, summary, evidence, tool, finished_at, created_at, products(name)";
+
+/** Lo que hicieron las jornadas automáticas, lo más nuevo primero. */
+export async function cargarTrabajo(): Promise<Trabajo[]> {
+  if (!isTiendaProSupabaseConfigured()) return [];
+  const { data } = await (await createClient()).from("office_work").select(COLUMNAS_TRABAJO).order("created_at", { ascending: false }).limit(60);
+  return (data ?? []) as unknown as Trabajo[];
+}

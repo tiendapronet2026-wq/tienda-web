@@ -18,7 +18,7 @@ export default async function ReunionesPage() {
 
   return (
     <div className="space-y-10">
-      <Seccion titulo="Convocar una reunión" bajada="La Mente Maestra elige a los profesionales según el tema. Cada uno aporta una sola vez, con datos de la tienda, y la reunión cierra con una conclusión.">
+      <Seccion titulo="Convocar una reunión" bajada="La Dirección General elige a los profesionales según el tema. Cada uno aporta una sola vez, con datos de la tienda, y la reunión cierra con una conclusión.">
         <div className={`${caja} max-w-2xl p-4`}>
           <Formulario accion={convocarReunion} boton="Convocar">
             <label className="block text-sm">Tema<input name="tema" required minLength={8} maxLength={200} placeholder="Lanzamiento del primer producto" className={campo} /></label>
