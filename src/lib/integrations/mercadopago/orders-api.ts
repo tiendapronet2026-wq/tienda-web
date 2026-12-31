@@ -93,7 +93,9 @@ export async function createMercadoPagoCheckoutOrder(
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
     const message = pickString(body, "message") ?? pickString(body, "error") ?? "mp_order_create_failed";
-    throw new Error(message);
+    // Estado y código ayudan a diagnosticar el rechazo; no contienen credenciales.
+    const code = pickString(body, "code");
+    throw new Error([res.status, code, message].filter(Boolean).join(" "));
   }
 
   const checkout = extractMercadoPagoCheckoutUrl(body);

@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { cookies } from "next/headers";
 import { buildPasswordResetRedirectUrl } from "@/lib/auth/password-recovery";
 import { SESSION_COOKIE, getSiteUrl } from "@/lib/cart/session";
-import { sanitizeSignInRedirect } from "@/lib/platform/panel-access";
+import { safeRedirectPath, sanitizeSignInRedirect } from "@/lib/platform/panel-access";
 import { loadSessionPlatformContext } from "@/lib/platform/session-platform";
 import { isTiendaProSupabaseConfigured } from "@/lib/platform/tenant-loader";
 
@@ -18,6 +18,7 @@ export async function signUp(formData: FormData) {
   const lastName = String(formData.get("last_name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const volverA = safeRedirectPath(String(formData.get("redirect") ?? ""));
 
   if (!firstName || !lastName || !email || !password) {
     return { error: "Completá todos los campos obligatorios." };
@@ -27,7 +28,7 @@ export async function signUp(formData: FormData) {
     return { error: "La contraseña debe tener al menos 8 caracteres." };
   }
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -40,7 +41,15 @@ export async function signUp(formData: FormData) {
     return { error: translateAuthError(error.message) };
   }
 
-  redirect("/login?mensaje=registro-exitoso");
+  // Con confirmación automática ya hay sesión: se conserva el carrito y se sigue la compra.
+  if (data.session && data.user) {
+    await mergeAnonymousCart(data.user.id);
+    revalidatePath("/", "layout");
+    redirect(volverA ?? "/mis-compras");
+  }
+
+  const seguir = volverA ? `&redirect=${encodeURIComponent(volverA)}` : "";
+  redirect(`/login?mensaje=registro-exitoso${seguir}`);
 }
 
 export async function signIn(formData: FormData) {
