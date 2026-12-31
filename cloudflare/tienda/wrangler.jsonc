@@ -5,6 +5,9 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
+  // Sin dirección pública: en el plan gratis el consumo de CPU no alcanza (ver docs/STATUS.md).
+  "workers_dev": false,
+  "preview_urls": false,
   // Datos públicos: los mismos que recibe el navegador. Los secretos no van en el repositorio.
   "vars": {
     "TIENDAPRO_PLATFORM_DB": "1",

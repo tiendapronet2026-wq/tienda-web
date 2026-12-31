@@ -83,8 +83,8 @@ async function credentialFor(
     .maybeSingle<{ id: string; user_id: string; notes: string | null }>();
   if (own && (await isMercadoPagoTestOrder(admin, own))) {
     // Un pedido de prueba nunca se consulta con la credencial de producción.
-    const test = await mercadoPagoTestToken();
-    return "token" in test ? { accessToken: test.token, sellerId: null, testOrderId: own.id } : null;
+    const token = mercadoPagoTestToken();
+    return token ? { accessToken: token, sellerId: null, testOrderId: own.id } : null;
   }
 
   const connectionId = await getActiveMercadoPagoConnectionId(admin);

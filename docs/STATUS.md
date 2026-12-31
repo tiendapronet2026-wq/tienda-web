@@ -69,7 +69,7 @@ La certificación vigente de cada rama se consulta con `npm run verificar:estado
 
 - Devolución total: marca el pedido como devuelto y retira el acceso digital. Cada pago y devolución queda en `payments` (migración `20261231800000`, aplicar antes de publicar).
 - En el pedido: "Conciliar con Mercado Pago" vuelve a consultar el estado.
-- Modo de prueba: un pedido `[DIGITAL_TEST]` de un administrador ofrece "Pagar en modo de prueba". La credencial de prueba la pide el servidor con los datos de la aplicación (o `MERCADOPAGO_TEST_ACCESS_TOKEN`). No usa el interruptor público.
+- Modo de prueba: un pedido `[DIGITAL_TEST]` de un administrador ofrece "Pagar en modo de prueba". No usa el interruptor público. Probado el 31/12: Mercado Pago rechaza las credenciales TEST en la API de órdenes; hace falta un vendedor y un comprador de prueba, y cargar la credencial de producción del vendedor de prueba en `MERCADOPAGO_TEST_ACCESS_TOKEN`.
 - Contracargos: la API de órdenes no informa un estado propio; se revisan en el panel de Mercado Pago.
 
 ## Para completar la venta
@@ -98,3 +98,10 @@ El 31/12 se ocultaron del catálogo los 6 productos físicos de muestra (se revi
 - Comparar los cerca de 25 archivos sin publicar de la computadora anterior.
 - Gratis y recomendado: 2FA en Vercel, y análisis de secretos con protección de push en GitHub.
 - Las ramas remotas ya integradas se pueden borrar con autorización.
+
+## Alojamiento en Cloudflare (31/12): no se migra
+
+- La tienda compila y funciona en un Worker (`tienda-web`, vinculado a este repositorio). Muestra: 107 pedidos sin errores a páginas livianas.
+- Consumo medido: CPU mediana 11,7 ms y percentil 99 de 148 ms. El plan gratis permite 10 ms por pedido, así que no entra.
+- Producción sigue en Vercel Hobby, que no permite vender. Para abrir la venta falta decidir el alojamiento; nada se contrató.
+- El Worker queda sin dirección pública (`workers_dev: false`). Para volver a medir, cambiarlo a `true`.
