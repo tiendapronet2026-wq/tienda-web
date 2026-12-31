@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type DigitalAccessResult =
-  | { ok: true; label: string; accessUrl: string }
+  | { ok: true; label: string; accessUrl: string; files: { label: string; url: string }[] }
   | { ok: false; reason: "not_entitled" | "no_resource" | "inactive" };
 
 /** Depósito privado: sin políticas de lectura, solo el servidor firma enlaces. */
@@ -13,6 +13,7 @@ export const VIGENCIA_ENLACE_SEGUNDOS = 300;
 export function buildGoogleDriveFolderAccessUrl(externalResourceId: string): string {
   const id = externalResourceId.trim();
   if (!id) return "";
+  if (id.startsWith("file:")) return `https://drive.google.com/file/d/${encodeURIComponent(id.slice(5))}/view`;
   return `https://drive.google.com/drive/folders/${encodeURIComponent(id)}`;
 }
 
@@ -36,36 +37,36 @@ export async function resolveDigitalAccessForEntitlement(
     return { ok: false, reason: "not_entitled" };
   }
 
-  const { data: resource } = await admin
+  const { data: resources } = await admin
     .from("digital_delivery_resources")
     .select("label, external_resource_id, active, provider")
     .eq("product_id", ent.product_id)
     .eq("active", true)
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle<{
-      label: string;
-      external_resource_id: string;
-      active: boolean;
-      provider: string;
-    }>();
+    .order("created_at", { ascending: true });
 
-  if (!resource || !["google_drive", "supabase_storage"].includes(resource.provider)) {
+  const validos = ((resources ?? []) as { label: string; external_resource_id: string; provider: string }[]).filter((r) =>
+    ["google_drive", "supabase_storage"].includes(r.provider),
+  );
+  if (!validos.length) {
     return { ok: false, reason: "no_resource" };
   }
 
-  let accessUrl = "";
-  if (resource.provider === "supabase_storage") {
-    const { data } = await admin.storage
-      .from(BUCKET_ENTREGAS)
-      .createSignedUrl(resource.external_resource_id, VIGENCIA_ENLACE_SEGUNDOS, { download: true });
-    accessUrl = data?.signedUrl ?? "";
-  } else {
-    accessUrl = buildGoogleDriveFolderAccessUrl(resource.external_resource_id);
+  const files: { label: string; url: string }[] = [];
+  for (const r of validos) {
+    let url = "";
+    if (r.provider === "supabase_storage") {
+      const { data } = await admin.storage
+        .from(BUCKET_ENTREGAS)
+        .createSignedUrl(r.external_resource_id, VIGENCIA_ENLACE_SEGUNDOS, { download: true });
+      url = data?.signedUrl ?? "";
+    } else {
+      url = buildGoogleDriveFolderAccessUrl(r.external_resource_id);
+    }
+    if (url) files.push({ label: r.label, url });
   }
-  if (!accessUrl) {
+  if (!files.length) {
     return { ok: false, reason: "inactive" };
   }
 
-  return { ok: true, label: resource.label, accessUrl };
+  return { ok: true, label: files[0].label, accessUrl: files[0].url, files };
 }

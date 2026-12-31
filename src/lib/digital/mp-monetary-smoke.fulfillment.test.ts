@@ -66,18 +66,15 @@ describe("mp monetary smoke fulfillment", () => {
             select: () => ({
               eq: () => ({
                 eq: () => ({
-                  order: () => ({
-                    limit: () => ({
-                      maybeSingle: async () => ({
-                        data: {
+                  order: async () => ({
+                        data: [{
                           label: "Smoke MP alias",
                           external_resource_id: DRIVE_ID,
                           active: true,
                           provider: "google_drive",
-                        },
+                        }],
+                        error: null,
                       }),
-                    }),
-                  }),
                 }),
               }),
             }),
@@ -88,11 +85,11 @@ describe("mp monetary smoke fulfillment", () => {
     };
 
     const result = await resolveDigitalAccessForEntitlement(admin as never, "ent-1", "user-1");
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       ok: true,
       label: "Smoke MP alias",
       accessUrl: buildGoogleDriveFolderAccessUrl(DRIVE_ID),
     });
   });
 });
-
+

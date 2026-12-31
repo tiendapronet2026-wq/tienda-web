@@ -3,13 +3,17 @@ import { ProductCard } from "@/components/ProductCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { createClient } from "@/lib/supabase/server";
 import { PILOT_DIGITAL_1000_SKU } from "@/lib/digital/constants";
+import { Banners } from "@/components/store/Banners";
+import { campo } from "@/components/crm/piezas";
+import { TIPOS, opcion, precioVigente } from "@/lib/productos/ficha";
+import type { Product } from "@/types/database";
 
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ categoria?: string }>;
+  searchParams: Promise<{ categoria?: string; q?: string; ver?: string; tipo?: string }>;
 }) {
-  const { categoria } = await searchParams;
+  const { categoria, q, ver, tipo } = await searchParams;
   const supabase = await createClient();
 
   const { data: categories } = await supabase
@@ -34,7 +38,17 @@ export default async function ProductsPage({
     }
   }
 
-  const { data: products } = await query;
+  const buscado = q?.replace(/[,()"\\%]/g, " ").trim();
+  if (buscado) query = query.or(`name.ilike.%${buscado}%,short_description.ilike.%${buscado}%`);
+  if (tipo && Object.hasOwn(TIPOS, tipo)) query = query.eq("product_type", tipo);
+
+  const { data } = await query;
+  const products = ((data ?? []) as Product[]).filter((p) =>
+    ver === "destacados" ? p.is_featured
+    : ver === "novedades" ? opcion(p.commerce, "show_new")
+    : ver === "ofertas" ? opcion(p.commerce, "show_offer") || precioVigente(p) < Number(p.price)
+    : true,
+  );
   const activeCategory = categories?.find((item) => item.slug === categoria);
   const count = products?.length ?? 0;
 
@@ -57,13 +71,31 @@ export default async function ProductsPage({
       <div className="mb-8 max-w-2xl">
         <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Catálogo</h1>
         <p className="mt-2 text-text-secondary">
-          Explorá productos disponibles con stock visible y categorías organizadas.
+          Productos disponibles en Tienda Pro.
         </p>
         <p className="mt-3 text-sm font-medium text-muted">
           {count} {count === 1 ? "producto" : "productos"}
           {activeCategory ? ` en ${activeCategory.name}` : ""}
         </p>
       </div>
+
+      <Banners lugar="catalogo" />
+
+      <form className="mb-4 flex flex-col gap-2 sm:flex-row">
+        {categoria && <input type="hidden" name="categoria" value={categoria} />}
+        <input name="q" defaultValue={q} placeholder="Buscar productos" aria-label="Buscar productos" className={`${campo} sm:max-w-xs`} />
+        <select name="ver" defaultValue={ver ?? ""} aria-label="Ver" className={`${campo} sm:w-48`}>
+          <option value="">Todo</option>
+          <option value="destacados">Destacados</option>
+          <option value="novedades">Novedades</option>
+          <option value="ofertas">Ofertas</option>
+        </select>
+        <select name="tipo" defaultValue={tipo ?? ""} aria-label="Tipo" className={`${campo} sm:w-48`}>
+          <option value="">Todos los tipos</option>
+          {Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        <button className="h-11 rounded-lg border border-border bg-surface px-4 text-sm font-semibold hover:border-brand">Buscar</button>
+      </form>
 
       <div className="mb-8 rounded-[var(--radius-xl)] border border-border bg-surface p-4 shadow-[var(--shadow-sm)] sm:p-5">
         <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted">Filtrar</p>

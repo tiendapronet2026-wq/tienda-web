@@ -41,6 +41,16 @@ La certificación vigente de cada rama se consulta con `npm run verificar:estado
 - Categorías digitales genéricas con las portadas del kit gráfico. Impresión 3D, grabado láser y personalizados se cargan como productos físicos (costos y cotizaciones ya existen).
 - Informes por día en `/admin/informes`. Procedimientos comerciales en la biblioteca de la Mente Maestra.
 
+## Carga de productos (31/12)
+
+- En Administración, Productos: ficha por pestañas (general, precio y promoción, archivos, imágenes, stock y envío, venta, costos), estados de borrador a archivado, duplicar, previsualizar, importar y exportar.
+- Los archivos se suben desde el navegador directo al depósito privado. Límite del plan gratuito: 50 MB por archivo y 1 GB en total. Lo más pesado se vincula desde Drive; no hay importación automática desde Drive.
+- Sin derecho de venta acreditado, el archivo se guarda pero no se entrega ni se publica.
+- Banners propios en Promociones, con vigencia y conteo de clics. El precio promocional lo calcula la base.
+- Circuito comercial: la ficha anota cada novedad en `product_events`; la reparte la Dirección General.
+- El cobro no cambió: sigue limitado al piloto.
+- Migración: `20261231100000_tiendapro_ficha_producto`. Aplicar antes de publicar el código.
+
 ## Para completar la venta
 
 1. Atender solo a quien escribe primero, con seguimiento dentro de las 24 horas.

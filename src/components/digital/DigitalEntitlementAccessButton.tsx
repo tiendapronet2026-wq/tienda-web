@@ -11,6 +11,7 @@ export function DigitalEntitlementAccessButton({
   productName: string;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const [files, setFiles] = useState<{ label: string; url: string }[]>([]);
   const [pending, startTransition] = useTransition();
 
   return (
@@ -30,14 +31,23 @@ export function DigitalEntitlementAccessButton({
               setError(result.error);
               return;
             }
-            if (result.accessUrl) {
-              window.open(result.accessUrl, "_blank", "noopener,noreferrer");
-            }
+            const lista = result.files ?? [];
+            if (lista.length === 1) window.open(lista[0].url, "_blank", "noopener,noreferrer");
+            else setFiles(lista);
           });
         }}
       >
         {pending ? "Abriendo..." : "Acceder al contenido"}
       </button>
+      {files.length > 1 && (
+        <ul className="mt-3 space-y-2 text-sm">
+          {files.map((f) => (
+            <li key={f.url}>
+              <a href={f.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:underline">{f.label}</a>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

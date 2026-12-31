@@ -20,10 +20,8 @@ import {
   type ProcessResourceRow,
   type ProcessStepRow,
 } from "@/components/admin/ProductProcessSection";
-import { ProductForm, ProductToggle, StockAdjustForm } from "@/components/admin/ProductForm";
-import { DigitalDeliveryResourceForm } from "@/components/admin/DigitalDeliveryResourceForm";
-import { updateProduct } from "@/app/admin/actions/products";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { StockAdjustForm } from "@/components/admin/ProductForm";
+import { Archivos, Estados, Fisico, General, Imagenes, Precios, Venta } from "@/components/admin/producto/Pestanas";
 import type { Product } from "@/types/database";
 
 function parseProductPricing(data: unknown): ProductPricingRpc | null {
@@ -86,21 +84,11 @@ function parseProductionCost(data: unknown): ProductionCostRpc | null {
   };
 }
 
-export default async function EditProductPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ mensaje?: string }>;
-}) {
-  await requireAdmin();
-  const { id } = await params;
-  const { mensaje } = await searchParams;
+async function Costos({ product }: { product: Product }) {
+  const id = product.id;
   const supabase = await createClient();
 
   const [
-    { data: product },
-    { data: categories },
     { data: bomLines },
     { data: materialOptions },
     { data: processSteps },
@@ -114,8 +102,6 @@ export default async function EditProductPage({
     { data: channelPrices },
     { data: channelPriceHistory },
   ] = await Promise.all([
-    supabase.from("products").select("*").eq("id", id).maybeSingle<Product>(),
-    supabase.from("categories").select("id, name").order("name"),
     supabase
       .from("product_bom_lines")
       .select("id, quantity, materials(id, name, unit_type, current_cost, currency, is_active)")
@@ -168,26 +154,6 @@ export default async function EditProductPage({
       .order("created_at", { ascending: false })
       .limit(50),
   ]);
-
-  if (!product) notFound();
-
-  let digitalResourceId: string | null = null;
-  if (product.fulfillment_type === "digital") {
-    const admin = createAdminClient();
-    const { data: deliveryRow } = await admin
-      .from("digital_delivery_resources")
-      .select("external_resource_id, provider")
-      .eq("product_id", product.id)
-      .eq("active", true)
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .maybeSingle<{ external_resource_id: string; provider: string }>();
-    digitalResourceId = !deliveryRow
-      ? null
-      : deliveryRow.provider === "supabase_storage"
-        ? `archivo:${deliveryRow.external_resource_id}`
-        : deliveryRow.external_resource_id;
-  }
 
   const rpcTotal =
     rpcMaterial.error == null && rpcMaterial.data != null ? Number(rpcMaterial.data) : null;
@@ -249,32 +215,7 @@ export default async function EditProductPage({
   });
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <Link href="/admin/productos" className="text-sm text-brand hover:underline">
-            ← Volver a productos
-          </Link>
-          <h1 className="mt-2 text-3xl font-bold">{product.name}</h1>
-        </div>
-        <ProductToggle id={product.id} isActive={product.is_active} />
-      </div>
-
-      {mensaje === "creado" && (
-        <p className="mt-4 rounded-lg bg-brand-soft px-4 py-3 text-sm text-brand">
-          Producto creado correctamente.
-        </p>
-      )}
-
-      <div className="mt-8">
-        <ProductForm action={updateProduct} categories={categories ?? []} product={product} />
-        {product.fulfillment_type === "digital" && (
-          <DigitalDeliveryResourceForm
-            productId={product.id}
-            defaultResourceId={digitalResourceId}
-          />
-        )}
-        {product.track_stock && <StockAdjustForm productId={product.id} />}
+    <div className="space-y-6">
         <ProductBomSection
           productId={product.id}
           lines={normalizedBomLines}
@@ -338,7 +279,71 @@ export default async function EditProductPage({
             created_by: row.created_by,
           }))}
         />
+    </div>
+  );
+}
+
+export default async function EditProductPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  await requireAdmin();
+  const { id } = await params;
+  const supabase = await createClient();
+  const [{ data: product }, { data: categories }] = await Promise.all([
+    supabase.from("products").select("*").eq("id", id).maybeSingle<Product>(),
+    supabase.from("categories").select("id, name").order("name"),
+  ]);
+  if (!product) notFound();
+
+  const digital = product.fulfillment_type === "digital";
+  const fisico = product.product_type !== "digital";
+  const pestanas = [
+    ["general", "General"],
+    ["precio", "Precio y promoción"],
+    ...(digital ? [["archivos", "Archivos"]] : []),
+    ["imagenes", "Imágenes"],
+    ...(fisico ? [["fisico", "Stock y envío"]] : []),
+    ["venta", "Venta"],
+    ["costos", "Costos"],
+  ];
+  const pedida = (await searchParams).tab;
+  const tab = pestanas.some(([k]) => k === pedida) ? pedida! : "general";
+
+  return (
+    <div className="max-w-5xl space-y-4">
+      <div>
+        <Link href="/admin/productos" className="text-sm text-brand hover:underline">← Volver a productos</Link>
+        <h1 className="mt-1 break-words text-2xl font-bold tracking-tight sm:text-3xl">{product.name}</h1>
       </div>
+      <Estados p={product} />
+      <nav aria-label="Secciones de la ficha" className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4">
+        {pestanas.map(([k, texto]) => (
+          <Link
+            key={k}
+            href={`/admin/productos/${product.id}?tab=${k}`}
+            aria-current={tab === k ? "page" : undefined}
+            className={`shrink-0 border-b-2 px-3 py-2 text-sm font-semibold ${tab === k ? "border-brand text-brand" : "border-transparent text-muted hover:text-foreground"}`}
+          >
+            {texto}
+          </Link>
+        ))}
+      </nav>
+      {tab === "general" && <General p={product} categorias={categories ?? []} />}
+      {tab === "precio" && <Precios p={product} />}
+      {tab === "archivos" && <Archivos p={product} />}
+      {tab === "imagenes" && <Imagenes p={product} />}
+      {tab === "fisico" && (
+        <>
+          <Fisico p={product} />
+          {product.track_stock && <StockAdjustForm productId={product.id} />}
+        </>
+      )}
+      {tab === "venta" && <Venta p={product} />}
+      {tab === "costos" && <Costos product={product} />}
     </div>
   );
 }

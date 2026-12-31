@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Product } from "@/types/database";
-import { formatPrice } from "@/lib/utils";
+import { Precio } from "@/components/store/DetalleProducto";
 import { ProductImage } from "@/components/ProductImage";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
@@ -55,9 +55,7 @@ export function ProductCard({
 
         <div className="mt-auto space-y-3 pt-1">
           <div>
-            <p className="text-2xl font-extrabold tracking-tight text-brand">
-              {formatPrice(product.price)}
-            </p>
+            <Precio p={product} />
             <p className="mt-0.5 text-xs text-muted">
               {outOfStock
                 ? "Sin stock"
