@@ -64,6 +64,13 @@ La certificación vigente de cada rama se consulta con `npm run verificar:estado
 - Certificado en producción (31/12) con un producto rotulado [PRUEBA], luego archivado: alta, imágenes, archivos, descarga, edición, promoción, banner, vista previa, tareas del equipo y ancho de 390 y 820 px. Sin probar: Drive real y la ficha pública, porque la tienda sigue cerrada.
 - Cobro en línea inhabilitado (`TIENDAPRO_MP_ORDERS_CHECKOUT_ENABLED=0`) hasta certificarlo. El registro de pedidos sigue habilitado.
 
+## Circuito de Mercado Pago (31/12)
+
+- Devolución total: marca el pedido como devuelto y retira el acceso digital. Cada pago y devolución queda en `payments` (migración `20261231800000`, aplicar antes de publicar).
+- En el pedido: "Conciliar con Mercado Pago" vuelve a consultar el estado.
+- Modo de prueba: con `MERCADOPAGO_TEST_ACCESS_TOKEN`, un pedido `[DIGITAL_TEST]` de un administrador ofrece "Pagar en modo de prueba". No usa el interruptor público. Sin probar contra Mercado Pago: falta la credencial.
+- Contracargos: la API de órdenes no informa un estado propio; se revisan en el panel de Mercado Pago.
+
 ## Para completar la venta
 
 1. Atender solo a quien escribe primero, con seguimiento dentro de las 24 horas.

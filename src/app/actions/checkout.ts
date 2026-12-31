@@ -26,9 +26,9 @@ import {
   mergePilotOrderMarker,
 } from "@/lib/digital/pilot-digital-1000";
 
-function smokeMarkerAllowed(): boolean {
-  if (process.env.TIENDAPRO_DIGITAL_SMOKE_ENABLED === "1") return true;
-  return process.env.NODE_ENV !== "production";
+function smokeMarkerAllowed(role: string | undefined): boolean {
+  if (process.env.NODE_ENV !== "production") return true;
+  return process.env.TIENDAPRO_DIGITAL_SMOKE_ENABLED === "1" && role === "admin";
 }
 
 function parseShipping(formData: FormData): ShippingInput {
@@ -85,7 +85,7 @@ async function createOrderFromCart(formData: FormData): Promise<string> {
   if (salesCid && isSalesTrackingSrc(salesSrc)) {
     notes = mergeSalesAttributionIntoNotes(notes, salesSrc, salesCid);
   }
-  if (smokeMarkerAllowed() && formData.get("digital_test") === "1" && !requiresShipping) {
+  if (smokeMarkerAllowed(profile?.role) && formData.get("digital_test") === "1" && !requiresShipping) {
     notes = `${DIGITAL_TEST_ORDER_MARKER} ${notes ?? ""}`.trim();
   }
   if (cartContainsPilotDigital1000(lines)) {
