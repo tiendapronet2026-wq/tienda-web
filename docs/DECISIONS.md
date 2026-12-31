@@ -47,3 +47,4 @@ Una entrada por decisión, la más nueva arriba. No se borran: si una cambia, se
 ## 2026-12-31, continuación: nombres del equipo
 
 Los once perfiles originales no se encontraron. Diego eligió usar la lista genérica de ALQUIMIA como propuesta nueva: FARO más diez. Se conservan los nueve roles que ya funcionaban, con nombre propio, y se suma Personas y formación (Caro). No es gestión de personal: solo formación del equipo. Las descripciones son propias de este repositorio.
+- La tienda se identifica ante Google con la federación de identidad de Vercel: no existen claves descargables de la cuenta de servicio.
